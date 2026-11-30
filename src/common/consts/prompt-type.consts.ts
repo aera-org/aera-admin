@@ -37,6 +37,9 @@ export const PROMPT_TYPE_OPTIONS = [
 
   // Posts
   { label: 'Post Localization', value: PromptType.PostLocalization },
+
+  // Generation
+  { label: 'Scene Example', value: PromptType.Scene },
 ];
 
 export const MODEL_PROVIDER_OPTIONS = [

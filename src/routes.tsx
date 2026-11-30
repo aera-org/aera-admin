@@ -46,6 +46,9 @@ import {
   GiftsPage,
   LogsPage,
   LorasPage,
+  OutfitCreatePage,
+  OutfitsPage,
+  OutfitUpdatePage,
   PaymentsPage,
   PlansPage,
   PoseCreatePage,
@@ -69,6 +72,9 @@ import {
   ScenarioGenCreatePage,
   ScenarioGenDetailsPage,
   ScenarioGenPage,
+  SceneCreatePage,
+  ScenesPage,
+  SceneUpdatePage,
   UiKitPage,
   UserDetailsPage,
   UsersPage,
@@ -244,6 +250,12 @@ export function AppRoutes() {
           <Route path="/video-prompts" element={<VideoPromptsPage />} />
           <Route path="/video-prompts/new" element={<VideoPromptCreatePage />} />
           <Route path="/video-prompts/:id" element={<VideoPromptUpdatePage />} />
+          <Route path="/scenes" element={<ScenesPage />} />
+          <Route path="/scenes/new" element={<SceneCreatePage />} />
+          <Route path="/scenes/:id" element={<SceneUpdatePage />} />
+          <Route path="/outfits" element={<OutfitsPage />} />
+          <Route path="/outfits/new" element={<OutfitCreatePage />} />
+          <Route path="/outfits/:id" element={<OutfitUpdatePage />} />
           <Route path="/posts/analytics" element={<PostAnalyticsPage />} />
           <Route path="/posts" element={<PostsPage />} />
           <Route path="/prompts" element={<PromptsPage />} />

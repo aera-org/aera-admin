@@ -31,6 +31,14 @@ export { CustomCharactersPage } from './custom-characters/CustomCharactersPage';
 export { CustomersPage } from './customers/CustomersPage';
 export { DatasetDetailsPage } from './datasets/DatasetDetailsPage';
 export { DatasetsPage } from './datasets/DatasetsPage';
+export {
+  OutfitCreatePage,
+  OutfitsPage,
+  OutfitUpdatePage,
+  SceneCreatePage,
+  ScenesPage,
+  SceneUpdatePage,
+} from './generation-presets';
 export { GenerateImagePage } from './generations/GenerateImagePage';
 export { GenerationDetailsPage } from './generations/GenerationDetailsPage';
 export { GenerationsPage } from './generations/GenerationsPage';

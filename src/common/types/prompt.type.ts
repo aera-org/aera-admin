@@ -35,6 +35,9 @@ export enum PromptType {
   ScenarioGen = 'scenario-gen',
   ScenarioGifts = 'scenario-gifts',
   ScenarioActions = 'scenario-actions',
+
+  // Generation presets: example image of a scene
+  Scene = 'scene',
 }
 
 export enum ModelProvider {

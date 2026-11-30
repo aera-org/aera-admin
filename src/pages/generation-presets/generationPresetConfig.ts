@@ -1,0 +1,77 @@
+import type { GenerationPresetKind } from '@/app/generation-presets';
+import { OutfitType, SceneType } from '@/common/types';
+
+export type GenerationPresetConfig = {
+  kind: GenerationPresetKind;
+  path: string;
+  /** "Scenes" */
+  title: string;
+  /** "scene" */
+  name: string;
+  typeLabels: Record<string, string>;
+  namePlaceholder: string;
+  promptLabel: string;
+  promptHint: string;
+  promptPlaceholder: string;
+  /** scenes: the example can be generated from the "scene" prompt */
+  canGenerateExample: boolean;
+};
+
+const SCENE_TYPE_LABELS: Record<SceneType, string> = {
+  [SceneType.BedroomHome]: 'Bedroom & home',
+  [SceneType.BeachWater]: 'Beach & water',
+  [SceneType.SetsScenarios]: 'Sets & scenarios',
+  [SceneType.SchoolOffice]: 'School & office',
+  [SceneType.CityTravel]: 'City & travel',
+  [SceneType.FantasyScifi]: 'Fantasy & sci-fi',
+  [SceneType.NatureOutdoors]: 'Nature & outdoors',
+  [SceneType.NightlifeParty]: 'Nightlife & party',
+};
+
+const OUTFIT_TYPE_LABELS: Record<OutfitType, string> = {
+  [OutfitType.NudeBare]: 'Nude & bare',
+  [OutfitType.StockingsSocks]: 'Stockings & socks',
+  [OutfitType.RoleplayUniforms]: 'Roleplay & uniforms',
+  [OutfitType.LingerieSleep]: 'Lingerie & sleep',
+  [OutfitType.DressesFormal]: 'Dresses & formal',
+  [OutfitType.Swimwear]: 'Swimwear',
+  [OutfitType.FetishBdsm]: 'Fetish & BDSM',
+  [OutfitType.Everyday]: 'Everyday',
+  [OutfitType.Activewear]: 'Activewear',
+  [OutfitType.CostumesCosplay]: 'Costumes & cosplay',
+};
+
+export const SCENE_CONFIG: GenerationPresetConfig = {
+  kind: 'scenes',
+  path: '/scenes',
+  title: 'Scenes',
+  name: 'scene',
+  typeLabels: SCENE_TYPE_LABELS,
+  namePlaceholder: 'Sunny beach',
+  promptLabel: 'Prompt',
+  promptHint:
+    'Environment in the video prompt. Also goes into the example image prompt.',
+  promptPlaceholder:
+    'sunny tropical beach, white sand, turquoise water, palm trees',
+  canGenerateExample: true,
+};
+
+export const OUTFIT_CONFIG: GenerationPresetConfig = {
+  kind: 'outfits',
+  path: '/outfits',
+  title: 'Outfits',
+  name: 'outfit',
+  typeLabels: OUTFIT_TYPE_LABELS,
+  namePlaceholder: 'Black lace lingerie',
+  promptLabel: 'Prompt',
+  promptHint: 'Clothes of the character in the video prompt.',
+  promptPlaceholder: 'black lace lingerie set, sheer stockings',
+  canGenerateExample: false,
+};
+
+export function getTypeOptions(config: GenerationPresetConfig) {
+  return Object.entries(config.typeLabels).map(([value, label]) => ({
+    label,
+    value,
+  }));
+}
