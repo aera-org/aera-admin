@@ -11,19 +11,63 @@
   gap: var(--space-2) var(--space-4);
 }
 
-.example {
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  grid-template-areas: 'fields side';
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.fields {
+  grid-area: fields;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.side {
+  grid-area: side;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  position: sticky;
+  top: var(--space-4);
 }
 
-.examplePreview {
+.examplePreview,
+.examplePlaceholder {
   display: block;
   width: 100%;
-  max-width: 270px;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-sm);
   background: hsl(var(--bg));
+}
+
+.examplePreview {
+  object-fit: cover;
+}
+
+.examplePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+}
+
+// narrow screens: the example on top
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'side'
+      'fields';
+  }
+
+  .side {
+    position: static;
+    max-width: 270px;
+  }
 }

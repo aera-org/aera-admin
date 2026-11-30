@@ -48,6 +48,8 @@ type FileUploadProps = {
   name?: string;
   className?: string;
   buttonLabel?: string;
+  /** small image preview under the input; off when the page shows its own */
+  preview?: boolean;
 };
 
 function getFileExtension(name: string) {
@@ -160,6 +162,7 @@ export function FileUpload({
   name,
   className,
   buttonLabel = 'Choose file',
+  preview = true,
 }: FileUploadProps) {
   const inputId = useId();
   const [status, setStatus] = useState<FileUploadStatus>(
@@ -204,6 +207,7 @@ export function FileUpload({
   const hasFile = Boolean(selectedFile || uploadedFile);
   const isImageUpload = (uploadedFile?.mime ?? '').startsWith('image/');
   const showPreview =
+    preview &&
     uploadedFile?.status === FileStatus.UPLOADED &&
     Boolean(uploadedFile.url) &&
     isImageUpload;
