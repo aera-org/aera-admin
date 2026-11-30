@@ -18,27 +18,27 @@ export type GenerationPresetConfig = {
 };
 
 const SCENE_TYPE_LABELS: Record<SceneType, string> = {
-  [SceneType.BedroomHome]: 'Bedroom & home',
-  [SceneType.BeachWater]: 'Beach & water',
-  [SceneType.SetsScenarios]: 'Sets & scenarios',
-  [SceneType.SchoolOffice]: 'School & office',
-  [SceneType.CityTravel]: 'City & travel',
-  [SceneType.FantasyScifi]: 'Fantasy & sci-fi',
-  [SceneType.NatureOutdoors]: 'Nature & outdoors',
-  [SceneType.NightlifeParty]: 'Nightlife & party',
+  [SceneType.BedroomHome]: 'Bedroom & Home',
+  [SceneType.BeachWater]: 'Beach & Water',
+  [SceneType.SetsScenarios]: 'Sets & Scenarios',
+  [SceneType.SchoolOffice]: 'School & Office',
+  [SceneType.CityTravel]: 'City & Travel',
+  [SceneType.FantasyScifi]: 'Fantasy & Sci-Fi',
+  [SceneType.NatureOutdoors]: 'Nature & Outdoors',
+  [SceneType.NightlifeParty]: 'Nightlife & Party',
 };
 
 const OUTFIT_TYPE_LABELS: Record<OutfitType, string> = {
-  [OutfitType.NudeBare]: 'Nude & bare',
-  [OutfitType.StockingsSocks]: 'Stockings & socks',
-  [OutfitType.RoleplayUniforms]: 'Roleplay & uniforms',
-  [OutfitType.LingerieSleep]: 'Lingerie & sleep',
-  [OutfitType.DressesFormal]: 'Dresses & formal',
+  [OutfitType.NudeBare]: 'Nude & Bare',
+  [OutfitType.StockingsSocks]: 'Stockings & Socks',
+  [OutfitType.RoleplayUniforms]: 'Roleplay & Uniforms',
+  [OutfitType.LingerieSleep]: 'Lingerie & Sleep',
+  [OutfitType.DressesFormal]: 'Dresses & Formal',
   [OutfitType.Swimwear]: 'Swimwear',
   [OutfitType.FetishBdsm]: 'Fetish & BDSM',
   [OutfitType.Everyday]: 'Everyday',
   [OutfitType.Activewear]: 'Activewear',
-  [OutfitType.CostumesCosplay]: 'Costumes & cosplay',
+  [OutfitType.CostumesCosplay]: 'Costumes & Cosplay',
 };
 
 export const SCENE_CONFIG: GenerationPresetConfig = {
