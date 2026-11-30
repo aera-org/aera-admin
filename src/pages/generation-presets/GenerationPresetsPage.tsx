@@ -2,12 +2,16 @@ import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { useGenerationPresets } from '@/app/generation-presets';
+import {
+  useGenerateSceneExample,
+  useGenerationPresets,
+} from '@/app/generation-presets';
 import { PlusIcon } from '@/assets/icons';
 import {
   Alert,
   Badge,
   Button,
+  Card,
   Container,
   EmptyState,
   Field,
@@ -16,12 +20,12 @@ import {
   Select,
   Skeleton,
   Stack,
-  Table,
   Typography,
 } from '@/atoms';
 import type { IGenerationPreset } from '@/common/types';
 import { AppShell } from '@/components/templates';
 
+import { GenerateMissingExamplesModal } from './GenerateMissingExamplesModal';
 import {
   type GenerationPresetConfig,
   getTypeOptions,
@@ -56,9 +60,11 @@ const CONTENT_OPTIONS = [
   { label: 'NSFW', value: 'nsfw' },
 ];
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+const GENERATE_EXAMPLE_HINT =
+  'Generates a 3:4 image from the "Scene Example" prompt and sets it as the example.';
+
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
-  timeStyle: 'short',
 });
 
 function useDebouncedValue<T>(value: T, delay: number) {
@@ -76,7 +82,7 @@ function formatDate(value: string | null | undefined) {
   if (!value) return '-';
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return '-';
-  return dateTimeFormatter.format(parsed);
+  return dateFormatter.format(parsed);
 }
 
 function parsePositiveNumber(value: string | null, fallback: number) {
@@ -231,74 +237,52 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
     }
   }, [data, page, total, totalPages, updateSearchParams]);
 
-  const columns = useMemo(
-    () => [
-      { key: 'example', label: 'Example' },
-      { key: 'name', label: 'Name' },
-      { key: 'types', label: 'Types' },
-      { key: 'flags', label: 'Flags' },
-      { key: 'updated', label: <span className={s.alignRight}>Updated</span> },
-    ],
-    [],
+  const generateMutation = useGenerateSceneExample();
+  const [isGenerateMissingOpen, setIsGenerateMissingOpen] = useState(false);
+  const [generatingIds, setGeneratingIds] = useState<Set<string>>(
+    () => new Set(),
   );
 
-  const rows = useMemo(
-    () =>
-      items.map((item) => ({
-        example: item.example?.url ? (
-          <img
-            className={s.thumb}
-            src={item.example.url}
-            alt={item.name}
-            loading="lazy"
-          />
-        ) : (
-          <span className={s.thumbEmpty} />
-        ),
-        name: <Typography variant="body">{item.name}</Typography>,
-        types: (
-          <div className={s.flags}>
-            {item.types.length
-              ? item.types.map((type) => (
-                  <Badge key={type} outline>
-                    {config.typeLabels[type] ?? type}
-                  </Badge>
-                ))
-              : '-'}
-          </div>
-        ),
-        flags: <PresetFlags item={item} />,
-        updated: (
-          <Typography variant="caption" tone="muted" className={s.alignRight}>
-            {formatDate(item.updatedAt)}
-          </Typography>
-        ),
-      })),
-    [config.typeLabels, items],
-  );
+  // takes a while; several cards can be in progress at once
+  const handleGenerate = async (id: string) => {
+    setGeneratingIds((prev) => new Set(prev).add(id));
+    try {
+      await generateMutation.mutateAsync(id);
+    } catch {
+      // useGenerateSceneExample handles error notification.
+    } finally {
+      setGeneratingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
+  };
 
-  const skeletonRows = useMemo(
+  const skeletonCards = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, index) => ({
-        example: (
-          <Skeleton key={`preset-skel-${index}`} width={36} height={48} />
-        ),
-        name: <Skeleton width={220} height={12} />,
-        types: <Skeleton width={160} height={12} />,
-        flags: <Skeleton width={80} height={12} />,
-        updated: (
-          <div className={s.alignRight}>
-            <Skeleton width={120} height={12} />
+      Array.from({ length: 8 }, (_, index) => (
+        <Card key={`preset-skel-${index}`} padding="md" className={s.card}>
+          <div className={s.cardTitleBlock}>
+            <Skeleton width={140} height={12} />
+            <Skeleton width={180} height={10} />
           </div>
-        ),
-      })),
+          <div className={s.previewFrame}>
+            <Skeleton width="100%" height="100%" />
+          </div>
+          <div className={s.cardMeta}>
+            <Skeleton width={96} height={20} />
+            <Skeleton width={120} height={10} />
+          </div>
+        </Card>
+      )),
     [],
   );
 
   const showSkeleton = isLoading && !data;
   const showEmpty = !showSkeleton && !error && items.length === 0;
-  const showTable = !showEmpty && !error;
-  const showFooter = showTable && !showSkeleton;
+  const showGallery = !showEmpty && !error;
+  const showFooter = showGallery && !showSkeleton;
 
   const rangeStart = total === 0 ? 0 : effectiveSkip + 1;
   const rangeEnd =
@@ -317,12 +301,22 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
           <div className={s.titleBlock}>
             <Typography variant="h2">{config.title}</Typography>
           </div>
-          <Button
-            iconLeft={<PlusIcon />}
-            onClick={() => navigate(`${config.path}/new`)}
-          >
-            {createLabel}
-          </Button>
+          <div className={s.headerActions}>
+            {config.canGenerateExample ? (
+              <Button
+                variant="secondary"
+                onClick={() => setIsGenerateMissingOpen(true)}
+              >
+                Generate missing
+              </Button>
+            ) : null}
+            <Button
+              iconLeft={<PlusIcon />}
+              onClick={() => navigate(`${config.path}/new`)}
+            >
+              {createLabel}
+            </Button>
+          </div>
         </div>
 
         <div className={s.filterRow}>
@@ -403,32 +397,86 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
           />
         ) : null}
 
-        {showTable ? (
-          <div className={s.tableWrap}>
-            <Table
-              columns={columns}
-              rows={showSkeleton ? skeletonRows : rows}
-              getRowProps={
-                showSkeleton
-                  ? undefined
-                  : (_, index) => {
-                      const item = items[index];
-                      if (!item) return {};
-                      return {
-                        className: s.clickableRow,
-                        role: 'link',
-                        tabIndex: 0,
-                        onClick: () => openEditPage(item),
-                        onKeyDown: (event) => {
+        {showGallery ? (
+          <div className={s.galleryWrap}>
+            <div className={s.galleryGrid}>
+              {showSkeleton
+                ? skeletonCards
+                : items.map((item) => {
+                    const isGenerating = generatingIds.has(item.id);
+
+                    return (
+                      <Card
+                        key={item.id}
+                        padding="md"
+                        className={s.card}
+                        role="link"
+                        tabIndex={0}
+                        onClick={() => openEditPage(item)}
+                        onKeyDown={(event) => {
+                          // not from the buttons inside
+                          if (event.target !== event.currentTarget) return;
                           if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault();
                             openEditPage(item);
                           }
-                        },
-                      };
-                    }
-              }
-            />
+                        }}
+                      >
+                        <div className={s.cardTitleBlock}>
+                          <Typography variant="body" truncate>
+                            {item.name}
+                          </Typography>
+                          <Typography variant="caption" tone="muted" truncate>
+                            {item.types.length
+                              ? item.types
+                                  .map((type) => config.typeLabels[type] ?? type)
+                                  .join(' · ')
+                              : '-'}
+                          </Typography>
+                        </div>
+
+                        <div className={s.previewFrame}>
+                          {item.example?.url ? (
+                            <img
+                              key={item.example.id}
+                              className={s.previewImage}
+                              src={item.example.url}
+                              alt={item.name}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <Typography variant="caption" tone="muted">
+                              No example
+                            </Typography>
+                          )}
+                        </div>
+
+                        <div className={s.cardMeta}>
+                          <PresetFlags item={item} />
+                          <div className={s.cardFooter}>
+                            <Typography variant="caption" tone="muted">
+                              {formatDate(item.updatedAt)}
+                            </Typography>
+                            {config.canGenerateExample ? (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                loading={isGenerating}
+                                title={GENERATE_EXAMPLE_HINT}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  void handleGenerate(item.id);
+                                }}
+                              >
+                                {item.example ? 'Regenerate' : 'Generate'}
+                              </Button>
+                            ) : null}
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+            </div>
 
             {showFooter ? (
               <div className={s.footer}>
@@ -469,6 +517,13 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
           </div>
         ) : null}
       </Container>
+
+      {config.canGenerateExample ? (
+        <GenerateMissingExamplesModal
+          open={isGenerateMissingOpen}
+          onClose={() => setIsGenerateMissingOpen(false)}
+        />
+      ) : null}
     </AppShell>
   );
 }

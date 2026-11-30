@@ -1,4 +1,3 @@
-import { notifyError } from '@/app/toast';
 import {
   Checkbox,
   Field,
@@ -6,23 +5,19 @@ import {
   Input,
   Switch,
   Textarea,
-  Typography,
 } from '@/atoms';
-import { FileDir } from '@/common/types';
-import { FileUpload } from '@/components/molecules';
 
 import {
   type GenerationPresetConfig,
   getTypeOptions,
 } from './generationPresetConfig';
+import { GenerationPresetExample } from './GenerationPresetExample';
 import s from './GenerationPresetForm.module.scss';
 import type {
   GenerationPresetFormChange,
   GenerationPresetFormErrors,
   GenerationPresetFormValues,
 } from './generationPresetFormValues';
-
-const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
 
 type GenerationPresetFormProps = {
   config: GenerationPresetConfig;
@@ -53,36 +48,12 @@ export function GenerationPresetForm({
   return (
     <div className={s.layout}>
       <aside className={s.side}>
-        {values.example?.url ? (
-          <img
-            key={values.example.id}
-            className={s.examplePreview}
-            src={values.example.url}
-            alt={values.name || 'Example'}
-          />
-        ) : (
-          <div className={s.examplePlaceholder}>
-            <Typography variant="caption" tone="muted">
-              No example
-            </Typography>
-          </div>
-        )}
-        <FileUpload
-          label="Example image"
-          folder={FileDir.Public}
-          accept={IMAGE_ACCEPT}
+        <GenerationPresetExample
           value={values.example}
-          onChange={(file) => onChange('example', file)}
-          onError={(message) =>
-            notifyError(new Error(message), 'Unable to upload example image.')
-          }
+          alt={values.name || 'Example'}
           disabled={disabled}
-          preview={false}
+          onChange={(file) => onChange('example', file)}
         />
-        <Typography variant="caption" tone="muted">
-          Shown to users when choosing. Without an example it is hidden on the
-          web.
-        </Typography>
       </aside>
 
       <div className={s.fields}>

@@ -69,11 +69,11 @@ const NAV: Record<NavSection, NavItem[][]> = {
               to: '/video-prompts',
               icon: <VideoIcon />,
             },
-            // web generation presets
-            { label: 'Scenes', to: '/scenes', icon: <ImageIcon /> },
-            { label: 'Outfits', to: '/outfits', icon: <SparklesIcon /> },
           ]
         : []),
+      // web generation presets
+      { label: 'Scenes', to: '/scenes', icon: <ImageIcon /> },
+      { label: 'Outfits', to: '/outfits', icon: <SparklesIcon /> },
       { label: 'Scenario Gen', to: '/scenario-gen', icon: <AudioLinesIcon /> },
       { label: 'User Types', to: '/user-types', icon: <UserIcon /> },
       { label: 'LoRAs', to: '/loras', icon: <LayersIcon /> },

@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 
 import { notifyError, notifySuccess } from '@/app/toast';
 import type {
   GenerationPresetCreateDto,
   GenerationPresetUpdateDto,
+  IScene,
 } from '@/common/types';
 
 import {
@@ -131,4 +133,159 @@ export function useGenerateSceneExample() {
       notifyError(error, 'Unable to generate the example.');
     },
   });
+}
+
+const MISSING_PAGE_SIZE = 200;
+const MAX_FAILURES_IN_A_ROW = 3;
+
+export type MissingSceneExamplesRun = {
+  phase: 'searching' | 'running' | 'done' | 'stopped' | 'error';
+  /** scenes without an example when the run started */
+  total: number;
+  /** tried so far, the failed ones too */
+  processed: number;
+  failed: number;
+  /** name of the scene in progress */
+  current: string | null;
+  lastError: string | null;
+};
+
+const INITIAL_RUN: MissingSceneExamplesRun = {
+  phase: 'searching',
+  total: 0,
+  processed: 0,
+  failed: 0,
+  current: null,
+  lastError: null,
+};
+
+function toMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+// the list has no "without example" filter: page through it
+async function findScenesWithoutExample(isCancelled: () => boolean) {
+  const missing: IScene[] = [];
+  let skip = 0;
+
+  while (!isCancelled()) {
+    const page = await getGenerationPresets('scenes', {
+      skip,
+      take: MISSING_PAGE_SIZE,
+    });
+    missing.push(...page.data.filter((scene) => !scene.example));
+    skip += page.data.length;
+    if (page.data.length === 0 || skip >= page.total) break;
+  }
+
+  return missing;
+}
+
+/**
+ * While `enabled`: finds the scenes without an example and generates them one
+ * by one. Nothing is stored: each example is saved by its own request, so an
+ * interrupted run (stop, close, reload) is continued by simply starting again.
+ */
+export function useGenerateMissingSceneExamples(enabled: boolean) {
+  const queryClient = useQueryClient();
+  const [run, setRun] = useState<MissingSceneExamplesRun>(INITIAL_RUN);
+  const [isStopping, setIsStopping] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const stopRequestedRef = useRef(false);
+  // outlives a closed run: the server still finishes its request
+  const inFlightRef = useRef<Promise<unknown> | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    // set by the cleanup: this run must not start anything or touch the state
+    let cancelled = false;
+    stopRequestedRef.current = false;
+
+    const start = async () => {
+      setIsStopping(false);
+      setRun(INITIAL_RUN);
+
+      let missing: IScene[];
+      try {
+        // reopened right after a close: let that scene get its example first
+        await inFlightRef.current;
+        missing = await findScenesWithoutExample(() => cancelled);
+      } catch (error) {
+        if (!cancelled) {
+          setRun({
+            ...INITIAL_RUN,
+            phase: 'error',
+            lastError: toMessage(error, 'Unable to load scenes.'),
+          });
+        }
+        return;
+      }
+      if (cancelled) return;
+
+      const total = missing.length;
+      let processed = 0;
+      let failed = 0;
+      let failuresInARow = 0;
+      let lastError: string | null = null;
+      let phase: MissingSceneExamplesRun['phase'] = 'done';
+
+      for (const scene of missing) {
+        if (stopRequestedRef.current) {
+          phase = 'stopped';
+          break;
+        }
+
+        setRun({
+          phase: 'running',
+          total,
+          processed,
+          failed,
+          current: scene.name,
+          lastError,
+        });
+
+        try {
+          const request = generateSceneExample(scene.id);
+          inFlightRef.current = request.catch(() => undefined);
+          await request;
+          failuresInARow = 0;
+          // the gallery behind picks up the new example
+          queryClient.invalidateQueries({ queryKey: keys.all('scenes') });
+        } catch (error) {
+          failed += 1;
+          failuresInARow += 1;
+          lastError = toMessage(error, 'Unable to generate the example.');
+        }
+        processed += 1;
+
+        if (cancelled) return;
+        if (failuresInARow >= MAX_FAILURES_IN_A_ROW && processed < total) {
+          phase = 'stopped';
+          break;
+        }
+      }
+
+      setIsStopping(false);
+      setRun({ phase, total, processed, failed, current: null, lastError });
+    };
+
+    void start();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt, enabled, queryClient]);
+
+  return {
+    run,
+    isStopping,
+    /** stops after the scene in progress */
+    stop: () => {
+      stopRequestedRef.current = true;
+      setIsStopping(true);
+    },
+    /** searches again: only the scenes still without an example are left */
+    restart: () => setAttempt((value) => value + 1),
+  };
 }
