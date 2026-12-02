@@ -105,6 +105,16 @@ const NAV: Record<NavSection, NavItem[][]> = {
     [
       { label: 'Posts', to: '/posts', icon: <BananaIcon /> },
       { label: 'Broadcast', to: '/broadcast', icon: <RadioIcon /> },
+      // first purchase offer: not on X
+      ...(!isX
+        ? [
+            {
+              label: 'First Purchase Offer',
+              to: '/offers/first-purchase',
+              icon: <GiftIcon />,
+            },
+          ]
+        : []),
     ],
     [
       { label: 'Plans', to: '/plans', icon: <DollarSignIcon /> },

@@ -14,6 +14,13 @@ const hairColorLabels: Record<CharacterHairColor, string> = {
   [CharacterHairColor.Redhead]: 'Redhead',
   [CharacterHairColor.Black]: 'Black',
   [CharacterHairColor.Pink]: 'Pink',
+  [CharacterHairColor.Silver]: 'Silver',
+  [CharacterHairColor.White]: 'White',
+  [CharacterHairColor.Violet]: 'Violet',
+  [CharacterHairColor.Red]: 'Red',
+  [CharacterHairColor.Teal]: 'Teal',
+  [CharacterHairColor.Blue]: 'Blue',
+  [CharacterHairColor.Ombre]: 'Ombré',
 };
 
 const hairStyleLabels: Record<CharacterHairStyle, string> = {
@@ -23,12 +30,20 @@ const hairStyleLabels: Record<CharacterHairStyle, string> = {
   [CharacterHairStyle.Bun]: 'Bun',
   [CharacterHairStyle.Short]: 'Short',
   [CharacterHairStyle.Ponytail]: 'Ponytail',
+  [CharacterHairStyle.Braids]: 'Braids',
 };
 
 const eyeColorLabels: Record<CharacterEyeColor, string> = {
   [CharacterEyeColor.Brown]: 'Brown',
   [CharacterEyeColor.Blue]: 'Blue',
   [CharacterEyeColor.Green]: 'Green',
+  [CharacterEyeColor.Violet]: 'Violet',
+  [CharacterEyeColor.Pink]: 'Pink',
+  [CharacterEyeColor.Red]: 'Red',
+  [CharacterEyeColor.Amber]: 'Amber',
+  [CharacterEyeColor.Gold]: 'Gold',
+  [CharacterEyeColor.Emerald]: 'Emerald',
+  [CharacterEyeColor.IceBlue]: 'Ice blue',
 };
 
 const ethnicityLabels: Record<CharacterEthnicity, string> = {

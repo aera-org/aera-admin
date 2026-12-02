@@ -31,12 +31,20 @@ export enum CharacterHairStyle {
   Bun = 'bun',
   Short = 'short',
   Ponytail = 'ponytail',
+  Braids = 'braids',
 }
 
 export enum CharacterEyeColor {
   Brown = 'brown',
   Blue = 'blue',
   Green = 'green',
+  Violet = 'violet',
+  Pink = 'pink',
+  Red = 'red',
+  Amber = 'amber',
+  Gold = 'gold',
+  Emerald = 'emerald',
+  IceBlue = 'ice_blue',
 }
 
 
@@ -46,6 +54,13 @@ export enum CharacterHairColor {
   Redhead = 'redhead',
   Black = 'black',
   Pink = 'pink',
+  Silver = 'silver',
+  White = 'white',
+  Violet = 'violet',
+  Red = 'red',
+  Teal = 'teal',
+  Blue = 'blue',
+  Ombre = 'ombre',
 }
 
 export enum CharacterEthnicity {

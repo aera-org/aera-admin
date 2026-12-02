@@ -38,6 +38,7 @@ import {
   CustomersPage,
   DatasetDetailsPage,
   DatasetsPage,
+  FirstPurchaseOfferPage,
   ForgotPasswordPage,
   GenerateImagePage,
   GenerationDetailsPage,
@@ -266,6 +267,12 @@ export function AppRoutes() {
           <Route path="/scenario-gen/:id" element={<ScenarioGenDetailsPage />} />
           <Route path="/plans" element={<PlansPage />} />
           <Route path="/config" element={<ConfigPage scope="tg" />} />
+          {!isX ? (
+            <Route
+              path="/offers/first-purchase"
+              element={<FirstPurchaseOfferPage />}
+            />
+          ) : null}
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>

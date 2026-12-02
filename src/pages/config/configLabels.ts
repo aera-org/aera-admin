@@ -10,6 +10,11 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
   tg: {
     credits_price_video: `Video price, ${tokenName}`,
     energy_price_message: 'Message price, fuel',
+    offer_subscription_discount:
+      'First purchase offer: subscription discount, %',
+    offer_air_discount: 'First purchase offer: AIR discount, %',
+    offer_active_days: 'First purchase offer: sent on this active day',
+    offer_auto_send: 'First purchase offer: auto-send (1 — on, 0 — off)',
   },
   web: {
     credits_new_user: `${tokenNameC}s for new user`,
@@ -37,8 +42,21 @@ const X_ONLY_KEYS: Record<ConfigScope, Set<string>> = {
   ]),
 };
 
+/** Keys hidden for isX: the feature is not there. */
+const NOT_X_KEYS: Record<ConfigScope, Set<string>> = {
+  tg: new Set([
+    'offer_subscription_discount',
+    'offer_air_discount',
+    'offer_active_days',
+    'offer_auto_send',
+  ]),
+  web: new Set(),
+};
+
 export function isConfigKeyVisible(scope: ConfigScope, key: string) {
-  return isX || !X_ONLY_KEYS[scope].has(key);
+  if (isX) return !NOT_X_KEYS[scope].has(key);
+
+  return !X_ONLY_KEYS[scope].has(key);
 }
 
 export function getConfigLabel(scope: ConfigScope, item: IConfigItem) {
