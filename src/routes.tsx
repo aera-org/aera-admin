@@ -88,6 +88,7 @@ import {
   VideoPromptUpdatePage,
   VideosPage,
   VoicesPage,
+  WebPaymentsPage,
   WebPlansPage,
   WebStubPage,
   WebUserDetailsPage,
@@ -217,6 +218,7 @@ export function AppRoutes() {
           <Route path="/web/users/:id" element={<WebUserDetailsPage />} />
           <Route path="/web/chats" element={<WebStubPage title="Chats" />} />
           <Route path="/web/plans" element={<WebPlansPage />} />
+          <Route path="/web/payments" element={<WebPaymentsPage />} />
           <Route path="/web/config" element={<ConfigPage scope="web" />} />
           {isX ? (
             <>
