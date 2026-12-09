@@ -13,6 +13,7 @@ export * from './dataset.type';
 export * from './feature.type';
 export * from './file.type';
 export * from './generation-preset.type';
+export * from './gf.type';
 export * from './gift.type';
 export * from './img-generation.type';
 export * from './in-app-purchase.entity';

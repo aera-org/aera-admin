@@ -16,6 +16,7 @@ import { CharacterEditDrawer } from './components/CharacterEditDrawer';
 import { CharacterHeader } from './components/CharacterHeader';
 import { CharacterOverview } from './components/CharacterOverview';
 import { CharacterUserTypesDrawer } from './components/CharacterUserTypesDrawer';
+import { GfSection } from './components/GfSection';
 import { ScenarioSection } from './components/ScenarioSection';
 import { StoriesSection } from './components/StoriesSection';
 
@@ -141,6 +142,7 @@ export function CharacterDetailsPage() {
           formatDate={formatDate}
           showVideos
         />
+        <GfSection characterId={id ?? null} />
         {isStoriesEnabled ? (
           <StoriesSection
             characterId={id ?? null}
