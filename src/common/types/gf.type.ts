@@ -106,6 +106,22 @@ export interface IGfObservedBatch {
   conflict?: boolean;
 }
 
+/** A closed scene: a meeting or a texting session, with its record. */
+export interface IGfScene {
+  id: string;
+  kind: 'meeting' | 'texting';
+  place: string | null;
+  fromSeq: number;
+  toSeq: number;
+  startedAt: string;
+  endedAt: string;
+  closedBy: 'goodbye' | 'silence';
+  // null until the observer has written it
+  summary: string | null;
+  feeling: string | null;
+  ending: string | null;
+}
+
 export interface IGfChatsQuery {
   skip: number;
   take: number;

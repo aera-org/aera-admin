@@ -16,6 +16,10 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
     offer_active_days: 'First purchase offer: sent on this active day',
     offer_auto_send: 'First purchase offer: auto-send (1 — on, 0 — off)',
     gf_share: 'Girlfriend mode: share of users who have it, % (testers always do)',
+    gf_pause_minutes:
+      'Girlfriend mode: a silence this long in a meeting gets one reaction, minutes',
+    gf_scene_close_hours:
+      'Girlfriend mode: a silence this long closes the scene, hours',
   },
   web: {
     credits_new_user: `${tokenNameC}s for new user`,

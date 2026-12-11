@@ -11,9 +11,11 @@ import {
   getGfChats,
   getGfMemory,
   getGfMessages,
+  getGfScenes,
   runGfObserver,
   saveGfSeed,
   setGfTester,
+  shiftGfTime,
   updateGfCharacter,
 } from './gfApi';
 
@@ -24,6 +26,7 @@ const gfKeys = {
   messages: (id: string) => ['gf', 'chat', id, 'messages'] as const,
   calls: (id: string) => ['gf', 'chat', id, 'calls'] as const,
   memory: (id: string) => ['gf', 'chat', id, 'memory'] as const,
+  scenes: (id: string) => ['gf', 'chat', id, 'scenes'] as const,
 };
 
 export function useGfCharacter(characterId: string | null) {
@@ -169,4 +172,28 @@ function sum(
   key: 'added' | 'updated' | 'retired' | 'closed',
 ) {
   return batches.reduce((n, b) => n + b[key], 0);
+}
+
+export function useGfScenes(chatId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.scenes(chatId ?? ''),
+    queryFn: () => getGfScenes(chatId as string),
+    enabled: Boolean(chatId),
+  });
+}
+
+export function useShiftGfTime(chatId: string | null) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (hours: number) => shiftGfTime(chatId as string, hours),
+    onSuccess: (_result, hours) => {
+      queryClient.invalidateQueries({ queryKey: gfKeys.chat(chatId ?? '') });
+
+      const text = `Clock moved ${hours} h forward: his next message comes after this pause.`;
+
+      notifySuccess(text, text);
+    },
+    onError: (error) => notifyError(error, 'Unable to shift the time.'),
+  });
 }

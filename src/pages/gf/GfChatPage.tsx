@@ -17,6 +17,7 @@ import { AppShell } from '@/components/templates';
 import s from './Gf.module.scss';
 import { formatDateTime, formatGap, formatTime } from './gfFormat';
 import { GfMemoryCard } from './GfMemoryCard';
+import { GfScenesCard } from './GfScenesCard';
 
 // a pause this long is shown between two messages
 const GAP_MS = 60 * 60 * 1000;
@@ -35,6 +36,7 @@ const STATE_LABELS: [key: string, label: string][] = [
   ['sceneSoFar', 'This scene so far'],
   ['observedSeq', 'Memory covers messages up to'],
   ['relationshipSeq', 'Relationship rewritten at message'],
+  ['herLifeUntil', 'Her life made up until'],
   ['nextPingAt', 'Next ping'],
   ['pingReason', 'Ping reason'],
   ['unansweredPings', 'Unanswered pings'],
@@ -211,6 +213,7 @@ export function GfChatPage() {
                   : null}
               </Stack>
             </Card>
+            <GfScenesCard chatId={chatId} />
             <GfMemoryCard chatId={chatId} />
           </div>
         </div>

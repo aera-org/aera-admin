@@ -9,6 +9,7 @@ import type {
   IGfMemory,
   IGfMessage,
   IGfObservedBatch,
+  IGfScene,
   IGfSeed,
 } from '@/common/types';
 
@@ -124,4 +125,20 @@ export async function runGfObserver(chatId: string) {
   });
   if (!res.ok) throw await buildApiError(res, 'Unable to run the observer.');
   return (await res.json()) as IGfObservedBatch[];
+}
+
+export async function getGfScenes(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/scenes`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the scenes.');
+  return (await res.json()) as IGfScene[];
+}
+
+// testers' and simulated chats only: the backend refuses the rest
+export async function shiftGfTime(chatId: string, hours: number) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/time-shift`, {
+    method: 'POST',
+    ...json({ hours }),
+  });
+  if (!res.ok) throw await buildApiError(res, 'Unable to shift the time.');
+  return (await res.json()) as { timeShiftSec: number };
 }
