@@ -68,6 +68,44 @@ export interface IGfLlmCall {
   createdAt: string;
 }
 
+export type GfMemoryType = 'user' | 'canon' | 'boundary' | 'thread' | 'milestone';
+
+/** One record of the memory of a chat: one statement. */
+export interface IGfMemory {
+  id: string;
+  type: GfMemoryType;
+  text: string;
+  // 1 a detail, 2 worth keeping, 3 important
+  weight: number;
+  status: 'active' | 'retired' | 'closed' | 'replaced';
+  // thread: whose it is
+  who: 'he' | 'she' | 'both' | null;
+  // thread: the day, YYYY-MM-DD
+  due: string | null;
+  // milestone: what she felt
+  feeling: string | null;
+  // closed: how it ended; retired: why
+  outcome: string | null;
+  fromSeq: number;
+  toSeq: number;
+  endedSeq: number | null;
+  replacesId: string | null;
+  createdAt: string;
+}
+
+/** What one observer call did. */
+export interface IGfObservedBatch {
+  fromSeq: number;
+  toSeq: number;
+  checkpoint: boolean;
+  added: number;
+  updated: number;
+  retired: number;
+  closed: number;
+  dropped: { op: unknown; reason: string }[];
+  conflict?: boolean;
+}
+
 export interface IGfChatsQuery {
   skip: number;
   take: number;

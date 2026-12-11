@@ -122,3 +122,18 @@
   flex-direction: column;
   gap: 2px;
 }
+
+.record {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+}
+
+.recordEnded {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.recordNote {
+  font-style: italic;
+}

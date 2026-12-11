@@ -9,7 +9,9 @@ import {
   getGfCharacter,
   getGfChat,
   getGfChats,
+  getGfMemory,
   getGfMessages,
+  runGfObserver,
   saveGfSeed,
   setGfTester,
   updateGfCharacter,
@@ -21,6 +23,7 @@ const gfKeys = {
   chat: (id: string) => ['gf', 'chat', id] as const,
   messages: (id: string) => ['gf', 'chat', id, 'messages'] as const,
   calls: (id: string) => ['gf', 'chat', id, 'calls'] as const,
+  memory: (id: string) => ['gf', 'chat', id, 'memory'] as const,
 };
 
 export function useGfCharacter(characterId: string | null) {
@@ -129,4 +132,41 @@ export function useGfCalls(chatId: string | null) {
     queryFn: () => getGfCalls(chatId as string),
     enabled: Boolean(chatId),
   });
+}
+
+export function useGfMemory(chatId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.memory(chatId ?? ''),
+    queryFn: () => getGfMemory(chatId as string),
+    enabled: Boolean(chatId),
+  });
+}
+
+export function useRunGfObserver(chatId: string | null) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => runGfObserver(chatId as string),
+    onSuccess: (batches) => {
+      // the memory, the state and the calls of the chat changed
+      queryClient.invalidateQueries({ queryKey: gfKeys.chat(chatId ?? '') });
+
+      const read = batches.length
+        ? `Read #${batches[0].fromSeq}–#${batches[batches.length - 1].toSeq}: ` +
+          `${sum(batches, 'added')} added, ${sum(batches, 'updated')} updated, ` +
+          `${sum(batches, 'retired')} retired, ${sum(batches, 'closed')} closed, ` +
+          `${batches.reduce((n, b) => n + b.dropped.length, 0)} dropped.`
+        : 'Nothing new to read.';
+
+      notifySuccess(read, read);
+    },
+    onError: (error) => notifyError(error, 'Unable to run the observer.'),
+  });
+}
+
+function sum(
+  batches: { added: number; updated: number; retired: number; closed: number }[],
+  key: 'added' | 'updated' | 'retired' | 'closed',
+) {
+  return batches.reduce((n, b) => n + b[key], 0);
 }

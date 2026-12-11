@@ -6,7 +6,9 @@ import type {
   IGfChatList,
   IGfChatsQuery,
   IGfLlmCall,
+  IGfMemory,
   IGfMessage,
+  IGfObservedBatch,
   IGfSeed,
 } from '@/common/types';
 
@@ -107,4 +109,19 @@ export async function getGfCalls(chatId: string) {
   const res = await apiFetch(`${BASE}/chats/${chatId}/calls`);
   if (!res.ok) throw await buildApiError(res, 'Unable to load the model calls.');
   return (await res.json()) as IGfLlmCall[];
+}
+
+export async function getGfMemory(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/memory`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the memory.');
+  return (await res.json()) as IGfMemory[];
+}
+
+// waits for the model: may take a minute
+export async function runGfObserver(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/observe`, {
+    method: 'POST',
+  });
+  if (!res.ok) throw await buildApiError(res, 'Unable to run the observer.');
+  return (await res.json()) as IGfObservedBatch[];
 }
