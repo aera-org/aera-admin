@@ -18,6 +18,8 @@ export interface ITgUser {
   air: number;
   fuel: number;
   isBlocked: boolean;
+  /** Sees girlfriend mode regardless of the rollout share. */
+  gfTester?: boolean;
   subscribedUntil?: string | null;
   lastActivityAt: string;
   createdAt: string;

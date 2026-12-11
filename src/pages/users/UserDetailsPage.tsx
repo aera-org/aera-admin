@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
+import { canSeeGf, useAuth } from '@/app/auth';
 import { useChats } from '@/app/chats';
+import { useSetGfTester } from '@/app/gf';
 import { useUserDetails } from '@/app/users';
 import {
   Alert,
@@ -61,6 +63,8 @@ export function UserDetailsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data, error, isLoading, refetch } = useUserDetails(userId || null);
   const userActions = useUserActionModals();
+  const { user: admin } = useAuth();
+  const gfTester = useSetGfTester();
 
   const chatsPage = parsePage(searchParams.get('chatsPage'));
   const chatsQuery = useChats(
@@ -365,6 +369,21 @@ export function UserDetailsPage() {
                 >
                   Subscription
                 </Button>
+                {canSeeGf(admin?.role) ? (
+                  <Button
+                    variant="ghost"
+                    tone={data.gfTester ? 'success' : undefined}
+                    onClick={() =>
+                      gfTester.mutate({
+                        userId: data.id,
+                        isTester: !data.gfTester,
+                      })
+                    }
+                    loading={gfTester.isPending}
+                  >
+                    {data.gfTester ? 'GF tester: on' : 'GF tester: off'}
+                  </Button>
+                ) : null}
               </ButtonGroup>
             ) : null}
             <Button variant="secondary" onClick={() => navigate('/users')}>

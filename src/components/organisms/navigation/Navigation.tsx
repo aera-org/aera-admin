@@ -92,6 +92,7 @@ const NAV: Record<NavSection, NavItem[][]> = {
       { label: 'Product', to: '/product', icon: <ChartIcon /> },
       { label: 'Users', to: '/users', icon: <UserIcon /> },
       { label: 'Chats', to: '/chats', icon: <SendIcon /> },
+      { label: 'GF Chats', to: '/gf/chats', icon: <SendIcon /> },
       { label: 'Payments', to: '/payments', icon: <DollarSignIcon /> },
       {
         label: 'Air Purchases',

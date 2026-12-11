@@ -30,6 +30,14 @@ const TARGET_NAV_PATHS = new Set([
   '/rvb/payments',
 ]);
 
+/** Girlfriend mode chats: the backend opens them to these roles only. */
+const GF_NAV_PATHS = new Set(['/gf/chats']);
+const GF_ROLES: (UserRole | undefined)[] = [UserRole.Owner, UserRole.Developer];
+
+export function canSeeGf(role: UserRole | undefined) {
+  return GF_ROLES.includes(role);
+}
+
 function matchesPrefix(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
@@ -47,6 +55,10 @@ export function getHomePath(role: UserRole | undefined) {
 }
 
 export function isNavItemVisible(role: UserRole | undefined, to: string) {
+  if (GF_NAV_PATHS.has(to)) {
+    return canSeeGf(role);
+  }
+
   if (role === UserRole.Target) {
     return TARGET_NAV_PATHS.has(to);
   }

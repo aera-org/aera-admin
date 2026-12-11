@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { notifyError, notifySuccess } from '@/app/toast';
-import type { IGfCharacter, IGfSeed } from '@/common/types';
+import type { IGfCharacter, IGfChatsQuery, IGfSeed } from '@/common/types';
 
 import {
   generateGfSeed,
+  getGfCalls,
   getGfCharacter,
+  getGfChat,
+  getGfChats,
+  getGfMessages,
   saveGfSeed,
   setGfTester,
   updateGfCharacter,
@@ -13,6 +17,10 @@ import {
 
 const gfKeys = {
   character: (id: string) => ['gf', 'character', id] as const,
+  chats: (params: IGfChatsQuery) => ['gf', 'chats', params] as const,
+  chat: (id: string) => ['gf', 'chat', id] as const,
+  messages: (id: string) => ['gf', 'chat', id, 'messages'] as const,
+  calls: (id: string) => ['gf', 'chat', id, 'calls'] as const,
 };
 
 export function useGfCharacter(characterId: string | null) {
@@ -74,14 +82,51 @@ export function useSaveGfSeed(characterId: string | null) {
 }
 
 export function useSetGfTester() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (input: { userId: string; isTester: boolean }) =>
       setGfTester(input.userId, input.isTester),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
       const text = result.isTester ? 'Tester added.' : 'Tester removed.';
 
+      // the user page shows the flag
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['user', input.userId] });
       notifySuccess(text, text);
     },
     onError: (error) => notifyError(error, 'Unable to change the tester.'),
+  });
+}
+
+export function useGfChats(params: IGfChatsQuery) {
+  return useQuery({
+    queryKey: gfKeys.chats(params),
+    queryFn: () => getGfChats(params),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useGfChat(chatId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.chat(chatId ?? ''),
+    queryFn: () => getGfChat(chatId as string),
+    enabled: Boolean(chatId),
+  });
+}
+
+export function useGfMessages(chatId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.messages(chatId ?? ''),
+    queryFn: () => getGfMessages(chatId as string),
+    enabled: Boolean(chatId),
+  });
+}
+
+export function useGfCalls(chatId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.calls(chatId ?? ''),
+    queryFn: () => getGfCalls(chatId as string),
+    enabled: Boolean(chatId),
   });
 }

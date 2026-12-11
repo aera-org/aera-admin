@@ -1,6 +1,14 @@
 import { apiFetch } from '@/app/api';
 import { buildApiError } from '@/app/api/apiErrors';
-import type { IGfCharacter, IGfSeed } from '@/common/types';
+import type {
+  IGfCharacter,
+  IGfChatDetails,
+  IGfChatList,
+  IGfChatsQuery,
+  IGfLlmCall,
+  IGfMessage,
+  IGfSeed,
+} from '@/common/types';
 
 const BASE = '/admin/gf';
 
@@ -53,4 +61,50 @@ export async function setGfTester(userId: string, isTester: boolean) {
   });
   if (!res.ok) throw await buildApiError(res, 'Unable to change the tester.');
   return (await res.json()) as { userId: string; isTester: boolean };
+}
+
+export async function getGfChats(params: IGfChatsQuery) {
+  const query = new URLSearchParams({
+    skip: String(params.skip),
+    take: String(params.take),
+  });
+  if (params.isSimulation !== undefined) {
+    query.set('isSimulation', String(params.isSimulation));
+  }
+  if (params.status) query.set('status', params.status);
+
+  const res = await apiFetch(`${BASE}/chats?${query.toString()}`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the chats.');
+  return (await res.json()) as IGfChatList;
+}
+
+export async function getGfChat(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the chat.');
+  return (await res.json()) as IGfChatDetails;
+}
+
+// the whole chat: loaded part by part, in order
+export async function getGfMessages(chatId: string) {
+  const PART = 500;
+  const all: IGfMessage[] = [];
+
+  for (;;) {
+    const afterSeq = all.length ? all[all.length - 1].seq : 0;
+    const res = await apiFetch(
+      `${BASE}/chats/${chatId}/messages?afterSeq=${afterSeq}&take=${PART}`,
+    );
+    if (!res.ok) throw await buildApiError(res, 'Unable to load the messages.');
+
+    const part = (await res.json()) as IGfMessage[];
+    all.push(...part);
+
+    if (part.length < PART) return all;
+  }
+}
+
+export async function getGfCalls(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/calls`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the model calls.');
+  return (await res.json()) as IGfLlmCall[];
 }
