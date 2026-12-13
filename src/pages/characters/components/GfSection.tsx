@@ -20,6 +20,7 @@ import {
 import type { IGfCharacter, IGfSeed } from '@/common/types';
 
 import s from '../CharacterDetailsPage.module.scss';
+import { GfStarterPhotos } from './GfStarterPhotos';
 
 type GfSectionProps = {
   characterId: string | null;
@@ -218,6 +219,8 @@ function GfForm({
               Discard changes
             </Button>
         </Stack>
+
+        <GfStarterPhotos characterId={characterId} hasSeed={hasSeed} />
       </Stack>
     </div>
   );

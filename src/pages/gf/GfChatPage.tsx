@@ -1,7 +1,12 @@
 import { Fragment, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-import { useGfCalls, useGfChat, useGfMessages } from '@/app/gf';
+import {
+  useGfCalls,
+  useGfChat,
+  useGfChatPhotos,
+  useGfMessages,
+} from '@/app/gf';
 import {
   Alert,
   Badge,
@@ -11,7 +16,7 @@ import {
   Stack,
   Typography,
 } from '@/atoms';
-import type { IGfLlmCall, IGfMessage } from '@/common/types';
+import type { IGfImage, IGfLlmCall, IGfMessage } from '@/common/types';
 import { AppShell } from '@/components/templates';
 
 import s from './Gf.module.scss';
@@ -41,6 +46,46 @@ const STATE_LABELS: [key: string, label: string][] = [
   ['pingReason', 'Ping reason'],
   ['unansweredPings', 'Unanswered pings'],
 ];
+
+/** Her photo in the feed: the picture, how explicit, opened or not. */
+function PhotoBubble({
+  message,
+  photo,
+}: {
+  message: IGfMessage;
+  photo?: IGfImage;
+}) {
+  const meta = (message.meta ?? {}) as {
+    blurred?: boolean;
+    openedAt?: string;
+  };
+  const level = ['dressed', 'lingerie', 'nude', 'sex'][photo?.explicitness ?? 0];
+
+  return (
+    <div>
+      {photo?.url ? (
+        <img
+          src={photo.url}
+          alt={photo.look}
+          style={{ maxWidth: 240, borderRadius: 8, display: 'block' }}
+        />
+      ) : null}
+      <div className={s.meta}>
+        {message.text} · {level}
+        {photo?.isStarter ? ' · starter' : ''}
+        {meta.blurred ? (meta.openedAt ? ' · opened' : ' · blurred') : ''}
+      </div>
+    </div>
+  );
+}
+
+/** Her message nobody asked for: why she wrote first. */
+function pingOf(message: IGfMessage) {
+  const ping = (message.meta as { ping?: { reason: string; nth: number } } | null)
+    ?.ping;
+
+  return ping ? ` · wrote first: ${ping.reason} #${ping.nth}` : '';
+}
 
 function show(value: unknown) {
   if (value === null || value === undefined || value === '') return '—';
@@ -94,6 +139,11 @@ export function GfChatPage() {
   const chat = useGfChat(chatId);
   const messages = useGfMessages(chatId);
   const calls = useGfCalls(chatId);
+  const photos = useGfChatPhotos(chatId);
+  const photoById = useMemo(
+    () => new Map((photos.data ?? []).map((p) => [p.id, p])),
+    [photos.data],
+  );
 
   const callsByMessage = useMemo(() => {
     const map = new Map<string, IGfLlmCall[]>();
@@ -178,11 +228,26 @@ export function GfChatPage() {
                     <div className={s.gap}>— {formatGap(gap)} later —</div>
                   ) : null}
                   <div className={`${s.message} ${isHis ? s.his : s.her}`}>
-                    <div className={s.bubble}>{message.text}</div>
+                    <div className={s.bubble}>
+                      {message.kind === 'photo' ? (
+                        <PhotoBubble
+                          message={message}
+                          photo={photoById.get(
+                            String(
+                              (message.meta as { imageId?: string } | null)
+                                ?.imageId ?? '',
+                            ),
+                          )}
+                        />
+                      ) : (
+                        message.text
+                      )}
+                    </div>
                     <span className={s.meta}>
                       #{message.seq} · {formatTime(message.createdAt)}
                       {message.kind !== 'text' ? ` · ${message.kind}` : ''}
                       {message.inFrame ? ' · in a game' : ''}
+                      {pingOf(message)}
                     </span>
                   </div>
                   {/* under his message: the director and her answer; under

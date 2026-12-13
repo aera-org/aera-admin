@@ -5,6 +5,7 @@ import type {
   IGfChatDetails,
   IGfChatList,
   IGfChatsQuery,
+  IGfImage,
   IGfLlmCall,
   IGfMemory,
   IGfMessage,
@@ -141,4 +142,25 @@ export async function shiftGfTime(chatId: string, hours: number) {
   });
   if (!res.ok) throw await buildApiError(res, 'Unable to shift the time.');
   return (await res.json()) as { timeShiftSec: number };
+}
+
+export async function getGfStarter(characterId: string) {
+  const res = await apiFetch(`${BASE}/characters/${characterId}/photos`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the photos.');
+  return (await res.json()) as IGfImage[];
+}
+
+export async function makeGfStarter(characterId: string, count: number) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}/photos/starter`,
+    { method: 'POST', ...json({ count }) },
+  );
+  if (!res.ok) throw await buildApiError(res, 'Unable to make the photos.');
+  return (await res.json()) as { asked: number };
+}
+
+export async function getGfChatPhotos(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/photos`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the photos.');
+  return (await res.json()) as IGfImage[];
 }

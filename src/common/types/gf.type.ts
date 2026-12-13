@@ -122,6 +122,24 @@ export interface IGfScene {
   ending: string | null;
 }
 
+/** A photo of hers: of a chat or of the starter set of the character. */
+export interface IGfImage {
+  id: string;
+  kind: 'selfie' | 'moment';
+  // 0 dressed, 1 lingerie or partly, 2 nude, 3 sex
+  explicitness: number;
+  look: string;
+  place: string | null;
+  action: string | null;
+  pose: string | null;
+  status: 'generating' | 'ready' | 'failed';
+  url: string | null;
+  prompt: string | null;
+  error: string | null;
+  isStarter: boolean;
+  createdAt: string;
+}
+
 export interface IGfChatsQuery {
   skip: number;
   take: number;

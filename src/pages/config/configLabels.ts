@@ -20,6 +20,13 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
       'Girlfriend mode: a silence this long in a meeting gets one reaction, minutes',
     gf_scene_close_hours:
       'Girlfriend mode: a silence this long closes the scene, hours',
+    gf_ping_first_hours:
+      'Girlfriend mode: she writes first after his silence this long, hours',
+    gf_ping_max:
+      'Girlfriend mode: her messages without his answer, then she stops',
+    gf_photos_per_day:
+      'Girlfriend mode: photos she sends in a chat in 24 hours',
+    gf_photo_price: 'Girlfriend mode: air to open a sexy photo',
   },
   web: {
     credits_new_user: `${tokenNameC}s for new user`,

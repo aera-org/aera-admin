@@ -8,10 +8,13 @@ import {
   getGfCalls,
   getGfCharacter,
   getGfChat,
+  getGfChatPhotos,
   getGfChats,
   getGfMemory,
   getGfMessages,
   getGfScenes,
+  getGfStarter,
+  makeGfStarter,
   runGfObserver,
   saveGfSeed,
   setGfTester,
@@ -27,6 +30,8 @@ const gfKeys = {
   calls: (id: string) => ['gf', 'chat', id, 'calls'] as const,
   memory: (id: string) => ['gf', 'chat', id, 'memory'] as const,
   scenes: (id: string) => ['gf', 'chat', id, 'scenes'] as const,
+  photos: (id: string) => ['gf', 'chat', id, 'photos'] as const,
+  starter: (id: string) => ['gf', 'character', id, 'starter'] as const,
 };
 
 export function useGfCharacter(characterId: string | null) {
@@ -195,5 +200,43 @@ export function useShiftGfTime(chatId: string | null) {
       notifySuccess(text, text);
     },
     onError: (error) => notifyError(error, 'Unable to shift the time.'),
+  });
+}
+
+export function useGfStarter(characterId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.starter(characterId ?? ''),
+    queryFn: () => getGfStarter(characterId as string),
+    enabled: Boolean(characterId),
+    retry: false,
+    // the photos are made in the background: look again while some are
+    refetchInterval: (query) =>
+      query.state.data?.some((p) => p.status === 'generating') ? 10_000 : false,
+  });
+}
+
+export function useMakeGfStarter(characterId: string | null) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (count: number) => makeGfStarter(characterId as string, count),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({
+        queryKey: gfKeys.starter(characterId ?? ''),
+      });
+
+      const text = `${result.asked} photos are being made.`;
+
+      notifySuccess(text, text);
+    },
+    onError: (error) => notifyError(error, 'Unable to make the photos.'),
+  });
+}
+
+export function useGfChatPhotos(chatId: string | null) {
+  return useQuery({
+    queryKey: gfKeys.photos(chatId ?? ''),
+    queryFn: () => getGfChatPhotos(chatId as string),
+    enabled: Boolean(chatId),
   });
 }
