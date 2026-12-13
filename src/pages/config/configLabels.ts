@@ -27,6 +27,8 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
     gf_photos_per_day:
       'Girlfriend mode: photos she sends in a chat in 24 hours',
     gf_photo_price: 'Girlfriend mode: air to open a sexy photo',
+    gf_free_messages:
+      'Girlfriend mode: his messages without a subscription (all his chats together)',
   },
   web: {
     credits_new_user: `${tokenNameC}s for new user`,

@@ -154,3 +154,23 @@ export interface IGfChatList {
   skip: number;
   take: number;
 }
+
+/** The numbers of the mode for a period. */
+export interface IGfAnalytics {
+  from: string;
+  to: string;
+  users: number;
+  returns: { day: number; eligible: number; returned: number; share: number }[];
+  messagesPerActiveDay: number;
+  activeDaysFirst14: number;
+  pings: { reason: string; sent: number; answered: number; share: number }[];
+  slower: { chats: number; left: number; share: number };
+  money: {
+    reachedLimit: number;
+    subscribed: number;
+    photosOpened: number;
+    voices: number;
+    gifts: number;
+  };
+  photos: { made: number; failed: number; share: number };
+}

@@ -5,6 +5,7 @@ import type { IGfCharacter, IGfChatsQuery, IGfSeed } from '@/common/types';
 
 import {
   generateGfSeed,
+  getGfAnalytics,
   getGfCalls,
   getGfCharacter,
   getGfChat,
@@ -238,5 +239,13 @@ export function useGfChatPhotos(chatId: string | null) {
     queryKey: gfKeys.photos(chatId ?? ''),
     queryFn: () => getGfChatPhotos(chatId as string),
     enabled: Boolean(chatId),
+  });
+}
+
+export function useGfAnalytics(from: string, to: string) {
+  return useQuery({
+    queryKey: ['gf', 'analytics', from, to] as const,
+    queryFn: () => getGfAnalytics(from, to),
+    placeholderData: (previous) => previous,
   });
 }

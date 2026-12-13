@@ -42,6 +42,7 @@ export {
 export { GenerateImagePage } from './generations/GenerateImagePage';
 export { GenerationDetailsPage } from './generations/GenerationDetailsPage';
 export { GenerationsPage } from './generations/GenerationsPage';
+export { GfAnalyticsPage } from './gf/GfAnalyticsPage';
 export { GfChatPage } from './gf/GfChatPage';
 export { GfChatsPage } from './gf/GfChatsPage';
 export { GiftDetailsPage } from './gifts/GiftDetailsPage';

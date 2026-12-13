@@ -1,5 +1,6 @@
 export {
   useGenerateGfSeed,
+  useGfAnalytics,
   useGfCalls,
   useGfCharacter,
   useGfChat,

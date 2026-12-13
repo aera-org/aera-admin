@@ -43,6 +43,7 @@ import {
   GenerateImagePage,
   GenerationDetailsPage,
   GenerationsPage,
+  GfAnalyticsPage,
   GfChatPage,
   GfChatsPage,
   GiftDetailsPage,
@@ -278,6 +279,7 @@ export function AppRoutes() {
             />
           ) : null}
           <Route path="/gf/chats" element={<GfChatsPage />} />
+          <Route path="/gf/analytics" element={<GfAnalyticsPage />} />
           <Route path="/gf/chats/:id" element={<GfChatPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

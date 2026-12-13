@@ -31,7 +31,7 @@ const TARGET_NAV_PATHS = new Set([
 ]);
 
 /** Girlfriend mode chats: the backend opens them to these roles only. */
-const GF_NAV_PATHS = new Set(['/gf/chats']);
+const GF_NAV_PATHS = new Set(['/gf/chats', '/gf/analytics']);
 const GF_ROLES: (UserRole | undefined)[] = [UserRole.Owner, UserRole.Developer];
 
 export function canSeeGf(role: UserRole | undefined) {
