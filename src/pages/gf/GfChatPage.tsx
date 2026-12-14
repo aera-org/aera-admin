@@ -296,6 +296,7 @@ export function GfChatPage() {
           </div>
 
           <div className={s.side}>
+            <GfPurchasesCard chatId={chatId} />
             <Card padding="md">
               <Stack gap="12px">
                 <Typography variant="h3">State now</Typography>
@@ -312,7 +313,6 @@ export function GfChatPage() {
                   : null}
               </Stack>
             </Card>
-            <GfPurchasesCard chatId={chatId} />
             <GfScenesCard chatId={chatId} />
             <GfMemoryCard chatId={chatId} />
           </div>
