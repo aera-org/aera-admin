@@ -5,6 +5,7 @@ import type {
   IGfCharacter,
   IGfChatDetails,
   IGfChatList,
+  IGfChatPurchases,
   IGfChatsQuery,
   IGfImage,
   IGfLlmCall,
@@ -174,6 +175,12 @@ export async function remakeGfStarter(characterId: string, imageId: string) {
     { method: 'POST' },
   );
   if (!res.ok) throw await buildApiError(res, 'Unable to remake the photo.');
+}
+
+export async function getGfChatPurchases(chatId: string) {
+  const res = await apiFetch(`${BASE}/chats/${chatId}/purchases`);
+  if (!res.ok) throw await buildApiError(res, 'Unable to load the purchases.');
+  return (await res.json()) as IGfChatPurchases;
 }
 
 export async function getGfChatPhotos(chatId: string) {

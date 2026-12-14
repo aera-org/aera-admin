@@ -174,3 +174,12 @@ export interface IGfAnalytics {
   };
   photos: { made: number; failed: number; share: number };
 }
+
+/** What he has bought in a chat; the air is counted at today's prices. */
+export interface IGfChatPurchases {
+  subscription: { active: boolean; until: string | null };
+  gifts: { count: number; air: number; names: string[] };
+  voices: { count: number; air: number };
+  // paid — sent covered; bought — opened for air
+  photos: { paid: number; bought: number; air: number };
+}

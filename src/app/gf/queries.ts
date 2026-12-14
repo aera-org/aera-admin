@@ -10,6 +10,7 @@ import {
   getGfCharacter,
   getGfChat,
   getGfChatPhotos,
+  getGfChatPurchases,
   getGfChats,
   getGfMemory,
   getGfMessages,
@@ -258,6 +259,15 @@ export function useGfStarterPhoto(characterId: string | null) {
   });
 
   return { remove, remake };
+}
+
+export function useGfChatPurchases(chatId: string | null) {
+  return useQuery({
+    queryKey: ['gf', 'chat', chatId ?? '', 'purchases'] as const,
+    queryFn: () => getGfChatPurchases(chatId as string),
+    enabled: Boolean(chatId),
+    retry: false,
+  });
 }
 
 export function useGfChatPhotos(chatId: string | null) {

@@ -5,6 +5,7 @@ export {
   useGfCharacter,
   useGfChat,
   useGfChatPhotos,
+  useGfChatPurchases,
   useGfChats,
   useGfMemory,
   useGfMessages,

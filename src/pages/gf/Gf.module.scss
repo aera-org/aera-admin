@@ -137,3 +137,17 @@
 .recordNote {
   font-style: italic;
 }
+
+// what a photo cost him: small chips under the picture
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.chip {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 6px;
+}

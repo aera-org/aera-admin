@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import {
   useGfCalls,
@@ -22,6 +22,7 @@ import { AppShell } from '@/components/templates';
 import s from './Gf.module.scss';
 import { formatDateTime, formatGap, formatTime } from './gfFormat';
 import { GfMemoryCard } from './GfMemoryCard';
+import { GfPurchasesCard } from './GfPurchasesCard';
 import { GfScenesCard } from './GfScenesCard';
 
 // a pause this long is shown between two messages
@@ -47,7 +48,10 @@ const STATE_LABELS: [key: string, label: string][] = [
   ['unansweredPings', 'Unanswered pings'],
 ];
 
-/** Her photo in the feed: the picture, how explicit, opened or not. */
+/**
+ * Her photo in the feed: the picture, how explicit, and what it cost him —
+ * free (went open) or paid (went covered: still blurred, or bought).
+ */
 function PhotoBubble({
   message,
   photo,
@@ -58,6 +62,8 @@ function PhotoBubble({
   const meta = (message.meta ?? {}) as {
     blurred?: boolean;
     openedAt?: string;
+    pending?: boolean;
+    gift?: boolean;
   };
   const level = ['dressed', 'lingerie', 'nude', 'sex'][photo?.explicitness ?? 0];
 
@@ -70,10 +76,41 @@ function PhotoBubble({
           style={{ maxWidth: 240, borderRadius: 8, display: 'block' }}
         />
       ) : null}
+      <div className={s.chips}>
+        {meta.blurred ? (
+          <>
+            <Badge tone="warning" className={s.chip}>
+              paid
+            </Badge>
+            {meta.openedAt ? (
+              <Badge tone="success" className={s.chip}>
+                bought
+              </Badge>
+            ) : (
+              <Badge outline className={s.chip}>
+                blurred
+              </Badge>
+            )}
+          </>
+        ) : (
+          <Badge outline className={s.chip}>
+            free
+          </Badge>
+        )}
+        {meta.gift ? (
+          <Badge outline className={s.chip}>
+            with a gift
+          </Badge>
+        ) : null}
+        {meta.pending ? (
+          <Badge outline className={s.chip}>
+            on its way
+          </Badge>
+        ) : null}
+      </div>
       <div className={s.meta}>
         {message.text} · {level}
         {photo?.isStarter ? ' · starter' : ''}
-        {meta.blurred ? (meta.openedAt ? ' · opened' : ' · blurred') : ''}
       </div>
     </div>
   );
@@ -164,9 +201,6 @@ export function GfChatPage() {
     <AppShell>
       <Container size="wide" className={s.page}>
         <div className={s.header}>
-          <Typography variant="body" tone="muted">
-            <Link to="/gf/chats">Girlfriend mode chats</Link>
-          </Typography>
           <Stack
             direction="horizontal"
             gap="12px"
@@ -278,6 +312,7 @@ export function GfChatPage() {
                   : null}
               </Stack>
             </Card>
+            <GfPurchasesCard chatId={chatId} />
             <GfScenesCard chatId={chatId} />
             <GfMemoryCard chatId={chatId} />
           </div>
