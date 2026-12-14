@@ -160,6 +160,22 @@ export async function makeGfStarter(characterId: string, count: number) {
   return (await res.json()) as { asked: number };
 }
 
+export async function removeGfStarter(characterId: string, imageId: string) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}/photos/${imageId}`,
+    { method: 'DELETE' },
+  );
+  if (!res.ok) throw await buildApiError(res, 'Unable to delete the photo.');
+}
+
+export async function remakeGfStarter(characterId: string, imageId: string) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}/photos/${imageId}/remake`,
+    { method: 'POST' },
+  );
+  if (!res.ok) throw await buildApiError(res, 'Unable to remake the photo.');
+}
+
 export async function getGfChatPhotos(chatId: string) {
   const res = await apiFetch(`${BASE}/chats/${chatId}/photos`);
   if (!res.ok) throw await buildApiError(res, 'Unable to load the photos.');

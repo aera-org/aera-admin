@@ -1,11 +1,29 @@
-import { useGfStarter,useMakeGfStarter } from '@/app/gf';
-import { Badge, Button, Skeleton, Stack, Typography } from '@/atoms';
+import { useState } from 'react';
+
+import { useGfStarter, useGfStarterPhoto, useMakeGfStarter } from '@/app/gf';
+import {
+  Badge,
+  Button,
+  Input,
+  Modal,
+  Skeleton,
+  Stack,
+  Typography,
+} from '@/atoms';
+import type { IGfImage } from '@/common/types';
 
 const LEVEL = ['dressed', 'lingerie', 'nude', 'sex'];
+// the limits of the endpoint
+const MIN = 1;
+const MAX = 30;
+
+const describe = (p: IGfImage) =>
+  [p.look, p.place, p.action].filter(Boolean).join(' · ');
 
 /**
  * The starter set: typical photos of her life, made once from the seed and
- * sent instantly while the look of a chat is not known yet.
+ * sent instantly while the look of a chat is not known yet. A photo that came
+ * out wrong is made again or deleted here.
  */
 export function GfStarterPhotos({
   characterId,
@@ -16,10 +34,26 @@ export function GfStarterPhotos({
 }) {
   const photos = useGfStarter(characterId);
   const make = useMakeGfStarter(characterId);
-  const ready = (photos.data ?? []).filter((p) => p.status === 'ready').length;
-  const making = (photos.data ?? []).filter(
-    (p) => p.status === 'generating',
-  ).length;
+  const { remove, remake } = useGfStarterPhoto(characterId);
+  const [count, setCount] = useState(14);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const all = photos.data ?? [];
+  const ready = all.filter((p) => p.status === 'ready').length;
+  const making = all.filter((p) => p.status === 'generating').length;
+  const opened = all.find((p) => p.id === openId) ?? null;
+  const isBusy = remove.isPending || remake.isPending;
+  const isCountValid = Number.isInteger(count) && count >= MIN && count <= MAX;
+
+  const handleRemove = (p: IGfImage) => {
+    if (!window.confirm('Delete this photo from the starter set?')) return;
+
+    remove.mutate(p.id, { onSuccess: () => setOpenId(null) });
+  };
+
+  const handleRemake = (p: IGfImage) => {
+    remake.mutate(p.id, { onSuccess: () => setOpenId(null) });
+  };
 
   return (
     <Stack gap="8px">
@@ -31,21 +65,37 @@ export function GfStarterPhotos({
         <Typography variant="body">Starter photos</Typography>
         <Badge tone={ready ? 'success' : undefined}>{ready} ready</Badge>
         {making ? <Badge tone="warning">{making} being made</Badge> : null}
+        <Input
+          type="number"
+          size="sm"
+          min={MIN}
+          max={MAX}
+          value={count}
+          onChange={(e) => setCount(Number(e.target.value))}
+          invalid={!isCountValid}
+          aria-label="How many photos to make"
+          style={{ width: 72 }}
+        />
         <Button
           variant="secondary"
           size="sm"
-          disabled={!hasSeed || make.isPending || making > 0}
+          disabled={!hasSeed || !isCountValid || make.isPending}
           loading={make.isPending}
-          onClick={() => make.mutate(14)}
+          onClick={() => make.mutate(count)}
         >
-          {photos.data?.length ? 'Make 14 more' : 'Make 14 photos'}
+          {all.length ? `Make ${count} more` : `Make ${count} photos`}
         </Button>
       </Stack>
       {!hasSeed ? (
         <Typography variant="caption" tone="muted">
           The seed comes first: the photos are planned from it.
         </Typography>
-      ) : null}
+      ) : (
+        <Typography variant="caption" tone="muted">
+          From {MIN} to {MAX} at a time, as many times as needed. Click a photo
+          to see it large, make it again or delete it.
+        </Typography>
+      )}
       {photos.isLoading ? <Skeleton height={120} /> : null}
       <div
         style={{
@@ -54,14 +104,28 @@ export function GfStarterPhotos({
           gap: '8px',
         }}
       >
-        {(photos.data ?? []).map((p) => (
-          <div key={p.id} title={[p.look, p.place, p.action].filter(Boolean).join(' · ')}>
+        {all.map((p) => (
+          <div key={p.id} title={describe(p)}>
             {p.url ? (
-              <img
-                src={p.url}
-                alt={p.look}
-                style={{ width: '100%', borderRadius: 8, display: 'block' }}
-              />
+              <button
+                type="button"
+                onClick={() => setOpenId(p.id)}
+                aria-label="Open the photo"
+                style={{
+                  padding: 0,
+                  border: 0,
+                  background: 'none',
+                  cursor: 'zoom-in',
+                  display: 'block',
+                  width: '100%',
+                }}
+              >
+                <img
+                  src={p.url}
+                  alt={p.look}
+                  style={{ width: '100%', borderRadius: 8, display: 'block' }}
+                />
+              </button>
             ) : (
               <Skeleton height={160} />
             )}
@@ -69,9 +133,78 @@ export function GfStarterPhotos({
               {p.status === 'ready' ? LEVEL[p.explicitness] : p.status}
               {p.error ? ` · ${p.error}` : ''}
             </Typography>
+            {p.status !== 'generating' ? (
+              <Stack direction="horizontal" gap="4px">
+                <Button
+                  variant="text"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={() => handleRemake(p)}
+                >
+                  Remake
+                </Button>
+                <Button
+                  variant="text"
+                  size="sm"
+                  tone="danger"
+                  disabled={isBusy}
+                  onClick={() => handleRemove(p)}
+                >
+                  Delete
+                </Button>
+              </Stack>
+            ) : null}
           </div>
         ))}
       </div>
+
+      <Modal
+        open={Boolean(opened)}
+        title={opened ? LEVEL[opened.explicitness] : undefined}
+        onClose={() => setOpenId(null)}
+        actions={
+          opened ? (
+            <>
+              <Button
+                variant="secondary"
+                disabled={isBusy}
+                loading={remake.isPending}
+                onClick={() => handleRemake(opened)}
+              >
+                Make again
+              </Button>
+              <Button
+                variant="secondary"
+                tone="danger"
+                disabled={isBusy}
+                loading={remove.isPending}
+                onClick={() => handleRemove(opened)}
+              >
+                Delete
+              </Button>
+            </>
+          ) : null
+        }
+      >
+        {opened?.url ? (
+          <Stack gap="8px">
+            <img
+              src={opened.url}
+              alt={opened.look}
+              style={{
+                maxWidth: '100%',
+                maxHeight: '70vh',
+                borderRadius: 8,
+                display: 'block',
+                margin: '0 auto',
+              }}
+            />
+            <Typography variant="caption" tone="muted">
+              {describe(opened)}
+            </Typography>
+          </Stack>
+        ) : null}
+      </Modal>
     </Stack>
   );
 }

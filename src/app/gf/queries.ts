@@ -16,6 +16,8 @@ import {
   getGfScenes,
   getGfStarter,
   makeGfStarter,
+  remakeGfStarter,
+  removeGfStarter,
   runGfObserver,
   saveGfSeed,
   setGfTester,
@@ -232,6 +234,30 @@ export function useMakeGfStarter(characterId: string | null) {
     },
     onError: (error) => notifyError(error, 'Unable to make the photos.'),
   });
+}
+
+/** Deletes a photo of the starter set, or makes it again. */
+export function useGfStarterPhoto(characterId: string | null) {
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    queryClient.invalidateQueries({
+      queryKey: gfKeys.starter(characterId ?? ''),
+    });
+
+  const remove = useMutation({
+    mutationFn: (imageId: string) =>
+      removeGfStarter(characterId as string, imageId),
+    onSuccess: refresh,
+    onError: (error) => notifyError(error, 'Unable to delete the photo.'),
+  });
+  const remake = useMutation({
+    mutationFn: (imageId: string) =>
+      remakeGfStarter(characterId as string, imageId),
+    onSuccess: refresh,
+    onError: (error) => notifyError(error, 'Unable to remake the photo.'),
+  });
+
+  return { remove, remake };
 }
 
 export function useGfChatPhotos(chatId: string | null) {

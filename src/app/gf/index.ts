@@ -10,6 +10,7 @@ export {
   useGfMessages,
   useGfScenes,
   useGfStarter,
+  useGfStarterPhoto,
   useMakeGfStarter,
   useRunGfObserver,
   useSaveGfSeed,
