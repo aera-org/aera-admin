@@ -29,6 +29,12 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
     gf_photo_price: 'Girlfriend mode: air to open a sexy photo',
     gf_free_messages:
       'Girlfriend mode: his messages without a subscription (all his chats together)',
+    gift_gate_from_scenario_subscribed:
+      'Gift to go on: subscribers need it from this scenario of theirs (0 — off)',
+    gift_gate_from_scenario_unsubscribed:
+      'Gift to go on: users without a subscription who could go on anyway need it from this scenario (0 — off)',
+    gift_gate_per_chat:
+      'Gift to go on: stages it opens in a chat (1 — Undressing, 2 — and Prelude, 3 — and Sex)',
   },
   web: {
     credits_new_user: `${tokenNameC}s for new user`,
@@ -63,6 +69,9 @@ const NOT_X_KEYS: Record<ConfigScope, Set<string>> = {
     'offer_air_discount',
     'offer_active_days',
     'offer_auto_send',
+    'gift_gate_from_scenario_subscribed',
+    'gift_gate_from_scenario_unsubscribed',
+    'gift_gate_per_chat',
   ]),
   web: new Set(),
 };
