@@ -2,6 +2,7 @@ import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useBroadcastCount, useCreateBroadcast } from '@/app/broadcast';
+import { useCharacters } from '@/app/characters';
 import { notifyError } from '@/app/toast';
 import { useUsers } from '@/app/users';
 import { PlusIcon, SendIcon } from '@/assets/icons';
@@ -31,7 +32,7 @@ import type {
   ITgUser,
 } from '@/common/types';
 import { FileDir, MessageActionType } from '@/common/types';
-import { FileUpload } from '@/components/molecules';
+import { FileUpload, SearchSelect } from '@/components/molecules';
 import { AppShell } from '@/components/templates';
 
 import s from './BroadcastPage.module.scss';
@@ -160,6 +161,11 @@ export function BroadcastPage() {
   const [isRvb, setIsRvb] = useState(false);
   const [amount, setAmount] = useState('');
 
+  const [characterId, setCharacterId] = useState('');
+  const [characterLabel, setCharacterLabel] = useState('');
+  const [characterSearch, setCharacterSearch] = useState('');
+  const [isLastChat, setIsLastChat] = useState(false);
+
   const [userSearch, setUserSearch] = useState('');
   const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
@@ -198,6 +204,39 @@ export function BroadcastPage() {
     audienceMode === 'users',
   );
   const userOptions = useMemo(() => usersData?.data ?? [], [usersData?.data]);
+
+  const debouncedCharacterSearch = useDebouncedValue(
+    characterSearch,
+    USER_SEARCH_DEBOUNCE_MS,
+  );
+  const charactersQuery = useCharacters(
+    {
+      search: debouncedCharacterSearch.trim() || undefined,
+      isCustom: false,
+      order: 'DESC',
+      skip: 0,
+      take: 20,
+    },
+    { enabled: audienceMode === 'filters' },
+  );
+  const characterOptions = useMemo(
+    () =>
+      (charactersQuery.data?.data ?? []).map((character) => ({
+        id: character.id,
+        label: character.name,
+        meta: character.type,
+      })),
+    [charactersQuery.data?.data],
+  );
+
+  const handleSelectCharacter = (value: string) => {
+    setCharacterId(value);
+    // the option leaves the list when the search changes
+    setCharacterLabel(
+      characterOptions.find((option) => option.id === value)?.label ?? '',
+    );
+    if (!value) setIsLastChat(false);
+  };
 
   const selectedUserIdSet = useMemo(
     () => new Set(selectedUserIds),
@@ -262,7 +301,12 @@ export function BroadcastPage() {
         errors.lastVisitedBefore =
           '"Last visited before" must be after "Last visited after".';
       }
-      if (!hasSubscriptionFilter && !hasAfterInput && !hasBeforeInput) {
+      if (
+        !hasSubscriptionFilter &&
+        !hasAfterInput &&
+        !hasBeforeInput &&
+        !characterId
+      ) {
         errors.audience = 'Set at least one filter or choose all users.';
       }
     }
@@ -303,6 +347,7 @@ export function BroadcastPage() {
   }, [
     amount,
     audienceMode,
+    characterId,
     lastVisitedAfter,
     lastVisitedBefore,
     messageActions,
@@ -410,6 +455,11 @@ export function BroadcastPage() {
     const parsedBefore = parseDateValue(lastVisitedBefore);
     if (parsedBefore) {
       filters.lastVisitedBefore = parsedBefore;
+    }
+
+    if (characterId) {
+      filters.characterId = characterId;
+      if (isLastChat) filters.isLast = true;
     }
 
     return filters;
@@ -579,6 +629,42 @@ export function BroadcastPage() {
                       disabled={createMutation.isPending}
                       invalid={Boolean(errors.lastVisitedBefore)}
                       fullWidth
+                    />
+                  </Field>
+                </FormRow>
+              ) : null}
+
+              {audienceMode === 'filters' ? (
+                <FormRow columns={2}>
+                  <Field
+                    label="Character"
+                    labelFor="broadcast-character"
+                    hint="Optional. Only users who had a chat with this character, in any of its scenarios."
+                  >
+                    <SearchSelect
+                      id="broadcast-character"
+                      value={characterId}
+                      valueLabel={characterLabel}
+                      options={characterOptions}
+                      search={characterSearch}
+                      onSearchChange={setCharacterSearch}
+                      onSelect={handleSelectCharacter}
+                      placeholder="Search by name"
+                      loading={charactersQuery.isLoading}
+                      emptyLabel="No characters found."
+                      clearLabel="Any character"
+                      disabled={createMutation.isPending}
+                    />
+                  </Field>
+                  <Field
+                    label="Last chat"
+                    hint="Only users whose open chat (the last one) is with this character."
+                  >
+                    <Checkbox
+                      checked={isLastChat}
+                      onChange={(event) => setIsLastChat(event.target.checked)}
+                      label="Their last chat is with this character"
+                      disabled={!characterId || createMutation.isPending}
                     />
                   </Field>
                 </FormRow>
@@ -967,6 +1053,12 @@ export function BroadcastPage() {
               {recipientCount < matchedCount
                 ? ` (limit; ${numberFormatter.format(matchedCount)} match)`
                 : ''}
+            </Typography>
+          ) : null}
+          {audienceMode === 'filters' && characterId ? (
+            <Typography variant="body" tone="muted">
+              Only users who had a chat with {characterLabel || 'this character'}
+              {isLastChat ? ', and it is their last chat' : ''}.
             </Typography>
           ) : null}
           {isX && isRvb && audienceMode !== 'users' ? (
