@@ -50,6 +50,9 @@ import {
   GiftsPage,
   LogsPage,
   LorasPage,
+  OfChatPage,
+  OfChatsPage,
+  OfPersonsPage,
   OutfitCreatePage,
   OutfitsPage,
   OutfitUpdatePage,
@@ -281,6 +284,13 @@ export function AppRoutes() {
           <Route path="/gf/chats" element={<GfChatsPage />} />
           <Route path="/gf/analytics" element={<GfAnalyticsPage />} />
           <Route path="/gf/chats/:id" element={<GfChatPage />} />
+          {isX ? (
+            <>
+              <Route path="/of/chats" element={<OfChatsPage />} />
+              <Route path="/of/chats/:id" element={<OfChatPage />} />
+              <Route path="/of/persons" element={<OfPersonsPage />} />
+            </>
+          ) : null}
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>

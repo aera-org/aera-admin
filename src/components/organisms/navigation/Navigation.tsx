@@ -94,6 +94,13 @@ const NAV: Record<NavSection, NavItem[][]> = {
       { label: 'Chats', to: '/chats', icon: <SendIcon /> },
       { label: 'GF Chats', to: '/gf/chats', icon: <SendIcon /> },
       { label: 'GF Numbers', to: '/gf/analytics', icon: <ChartIcon /> },
+      // the "of" vertical: a demo that lives on X only
+      ...(isX
+        ? [
+            { label: 'OF Chats', to: '/of/chats', icon: <SendIcon /> },
+            { label: 'OF Persons', to: '/of/persons', icon: <UserIcon /> },
+          ]
+        : []),
       { label: 'Payments', to: '/payments', icon: <DollarSignIcon /> },
       {
         label: 'Air Purchases',
