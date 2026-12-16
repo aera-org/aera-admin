@@ -1,5 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { type ChangeEvent, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  type ChangeEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   useCharacters,
@@ -16,6 +23,7 @@ import {
 } from '@/app/characters/charactersApi';
 import { copyFile } from '@/app/files/filesApi';
 import { getGifts } from '@/app/gifts';
+import { useLoras } from '@/app/loras';
 import { notifyError, notifySuccess } from '@/app/toast';
 import { DownloadIcon, PlusIcon, UploadIcon } from '@/assets/icons';
 import {
@@ -43,7 +51,12 @@ import {
   STAGES_IN_ORDER,
 } from '@/common/types';
 import { formatCharacterSelectLabel, isStageDirectivesEmpty } from '@/common/utils';
-import { ConfirmModal, Drawer, FileUpload } from '@/components/molecules';
+import {
+  ConfirmModal,
+  Drawer,
+  FileUpload,
+  LoraSelect,
+} from '@/components/molecules';
 import { SearchSelect } from '@/components/molecules/search-select/SearchSelect';
 
 import s from '../CharacterDetailsPage.module.scss';
@@ -59,6 +72,8 @@ import {
 type ScenarioSectionProps = {
   characterId: string | null;
   characterName: string;
+  /** The LoRA a scenario without its own one uses. */
+  characterLoraName?: string | null;
   scenarios: ICharacterDetails['scenarios'];
   selectedScenarioId: string | null;
   onSelectScenario: (id: string | null) => void;
@@ -95,9 +110,21 @@ async function copyScenarioTransferFile(file: ScenarioTransferFile) {
 
 const BASE_SCENARIO_LEVEL = 1;
 
+function useDebouncedValue<T>(value: T, delay: number) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+
+  return debounced;
+}
+
 export function ScenarioSection({
   characterId,
   characterName,
+  characterLoraName,
   scenarios,
   selectedScenarioId,
   onSelectScenario,
@@ -171,10 +198,14 @@ export function ScenarioSection({
     startMessage: '',
     openingImageId: '',
     startImgId: '',
+    // '' — the character's LoRA
+    loraId: '',
   });
   const [customFormValues, setCustomFormValues] =
     useState<CreateCustomScenarioDto>(DEFAULT_CUSTOM_SCENARIO_FORM_VALUES);
   const [editValues, setEditValues] = useState(formValues);
+  const [loraSearch, setLoraSearch] = useState('');
+  const debouncedLoraSearch = useDebouncedValue(loraSearch, 300);
   const [openingFile, setOpeningFile] = useState<IFile | null>(null);
   const [startFile, setStartFile] = useState<IFile | null>(null);
   const [editOpeningFile, setEditOpeningFile] = useState<IFile | null>(null);
@@ -193,6 +224,31 @@ export function ScenarioSection({
   }));
   const selectedScenario =
     scenarios.find((scenario) => scenario.id === selectedScenarioId) ?? null;
+  const loraQueryParams = useMemo(
+    () => ({
+      search: debouncedLoraSearch || undefined,
+      order: 'DESC',
+      skip: 0,
+      take: 50,
+    }),
+    [debouncedLoraSearch],
+  );
+  const { data: loraData, isLoading: isLoraLoading } = useLoras(
+    loraQueryParams,
+    { enabled: isEditOpen },
+  );
+  const loraOptions = useMemo(() => {
+    const list = (loraData?.data ?? []).map((lora) => ({
+      id: lora.id,
+      fileName: lora.fileName,
+    }));
+    // the current one stays visible when the search does not reach it
+    const current = selectedScenario?.lora;
+    if (current && !list.some((lora) => lora.id === current.id)) {
+      return [{ id: current.id, fileName: current.fileName }, ...list];
+    }
+    return list;
+  }, [loraData?.data, selectedScenario?.lora]);
   const createOpensAfterOptions = useMemo(
     () => [
       { value: '', label: 'No prerequisite' },
@@ -382,6 +438,7 @@ export function ScenarioSection({
       startMessage: '',
       openingImageId: '',
       startImgId: '',
+      loraId: '',
     });
     setOpeningFile(null);
     setStartFile(null);
@@ -401,6 +458,7 @@ export function ScenarioSection({
   const openEditModal = () => {
     if (!selectedScenario) return;
     setEditValues({
+      loraId: selectedScenario.loraId ?? '',
       name: selectedScenario.name ?? '',
       nameWeb: selectedScenario.nameWeb ?? '',
       emoji: selectedScenario.emoji ?? '',
@@ -549,6 +607,7 @@ export function ScenarioSection({
       characterId,
       scenarioId: selectedScenario.id,
       payload: {
+        loraId: editValues.loraId || null,
         name: editValues.name.trim(),
         nameWeb: editValues.nameWeb.trim(),
         emoji: editValues.emoji.trim(),
@@ -921,6 +980,7 @@ export function ScenarioSection({
           {selectedScenario ? (
             <ScenarioDetails
               characterId={characterId}
+              characterLoraName={characterLoraName}
               scenario={selectedScenario}
               scenarios={scenarios}
               formatDate={formatDate}
@@ -1611,6 +1671,30 @@ export function ScenarioSection({
                 />
               </Field>
             </FormRow>
+
+          <Field
+            label="LoRA"
+            labelFor="scenario-edit-lora"
+            hint="For the images of this scenario. Empty — the character's LoRA."
+          >
+            <LoraSelect
+              id="scenario-edit-lora"
+              value={editValues.loraId}
+              options={loraOptions}
+              search={loraSearch}
+              onSearchChange={setLoraSearch}
+              onSelect={(value) =>
+                setEditValues((prev) => ({ ...prev, loraId: value }))
+              }
+              placeholder={
+                isLoraLoading
+                  ? 'Loading LoRAs...'
+                  : `Character default: ${characterLoraName || 'none'}`
+              }
+              clearLabel={`Character default (${characterLoraName || 'none'})`}
+              loading={isLoraLoading}
+            />
+          </Field>
 
           <FormRow columns={2}>
             <Field label="Slug" labelFor="scenario-edit-slug">

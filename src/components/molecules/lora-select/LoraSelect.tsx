@@ -20,6 +20,8 @@ type LoraSelectProps = {
   placeholder?: string;
   disabled?: boolean;
   loading?: boolean;
+  /** When set, the first option clears the value (onSelect('')). */
+  clearLabel?: string;
 };
 
 export function LoraSelect({
@@ -32,6 +34,7 @@ export function LoraSelect({
   placeholder = 'Select LoRA',
   disabled = false,
   loading = false,
+  clearLabel,
 }: LoraSelectProps) {
   const [open, setOpen] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState<{
@@ -64,12 +67,27 @@ export function LoraSelect({
             <Typography variant="caption" tone="muted">
               Loading LoRAs...
             </Typography>
-          ) : options.length === 0 ? (
+          ) : options.length === 0 && !clearLabel ? (
             <Typography variant="caption" tone="muted">
               No LoRAs found.
             </Typography>
           ) : (
             <div className={s.menuList}>
+              {clearLabel ? (
+                <button
+                  type="button"
+                  className={cn(s.optionButton, [], {
+                    [s.optionActive]: !value,
+                  })}
+                  onClick={() => {
+                    setSelectedLabel(null);
+                    onSelect('');
+                    setOpen(false);
+                  }}
+                >
+                  <span className={s.optionName}>{clearLabel}</span>
+                </button>
+              ) : null}
               {options.map((option) => (
                 <button
                   key={option.id}

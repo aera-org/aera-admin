@@ -69,6 +69,8 @@ import { ScenarioVideosV2Section } from './ScenarioVideosV2Section';
 
 type ScenarioDetailsProps = {
   characterId: string | null;
+  /** The LoRA used when the scenario has none of its own. */
+  characterLoraName?: string | null;
   scenario: ICharacterDetails['scenarios'][number];
   scenarios: ICharacterDetails['scenarios'];
   formatDate: (value: string | null | undefined) => string;
@@ -239,6 +241,7 @@ function buildScenarioI18nContent(
 
 export function ScenarioDetails({
   characterId,
+  characterLoraName,
   scenario,
   scenarios,
   formatDate,
@@ -1018,6 +1021,16 @@ export function ScenarioDetails({
             ) : null}
           </FormRow>
         ) : null}
+        <div className={s.detailBlock}>
+          <Typography variant="caption" tone="muted">
+            LoRA
+          </Typography>
+          <Typography variant="body">
+            {scenario.lora
+              ? scenario.lora.fileName
+              : `Character default: ${characterLoraName || 'none'}`}
+          </Typography>
+        </div>
         {showIsPromoted ? (
           <div className={s.detailBlock}>
             <Typography variant="caption" tone="muted">

@@ -14,11 +14,15 @@ const loraKeys = {
   list: (params: LorasListParams) => ['loras', params] as const,
 };
 
-export function useLoras(params: LorasListParams) {
+export function useLoras(
+  params: LorasListParams,
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: loraKeys.list(params),
     queryFn: () => getLoras(params),
     placeholderData: (previousData) => previousData,
+    enabled: options.enabled ?? true,
   });
 }
 

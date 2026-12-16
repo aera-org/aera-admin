@@ -135,6 +135,7 @@ export function CharacterDetailsPage() {
         <ScenarioSection
           characterId={id ?? null}
           characterName={data?.name ?? ''}
+          characterLoraName={data?.lora?.fileName ?? null}
           scenarios={scenarios}
           selectedScenarioId={effectiveSelectedScenarioId}
           onSelectScenario={setSelectedScenarioId}

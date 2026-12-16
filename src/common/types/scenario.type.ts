@@ -134,4 +134,7 @@ export interface IScenario {
     videos: IScenarioVideo[];
     transitionMessage: string | null;
     opensAfterId: string | null;
+    /** Its own LoRA for the images; null — the character's LoRA is used. */
+    loraId?: string | null;
+    lora?: { id: string; fileName: string; createdAt: string } | null;
   }

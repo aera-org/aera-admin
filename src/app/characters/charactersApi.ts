@@ -136,6 +136,8 @@ export type ScenarioUpdateDto = ScenarioCreateDto & {
   isActiveWeb?: boolean;
   promoVideoId?: string | null;
   isPremium?: boolean;
+  /** null — back to the character's LoRA */
+  loraId?: string | null;
 };
 export type AddScenarioI18nDto = {
   languages: Language[];
