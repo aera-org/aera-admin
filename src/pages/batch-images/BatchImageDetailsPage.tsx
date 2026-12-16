@@ -25,6 +25,7 @@ import {
   Stack,
   Typography,
 } from '@/atoms';
+import { formatImageAspectRatio } from '@/common/consts';
 import {
   BatchImgItemStatus,
   type IBatchImgItem,
@@ -293,6 +294,11 @@ export function BatchImageDetailsPage() {
                   {data.count.toLocaleString()}
                 </Typography>
               </Field>
+              <Field label="Format">
+                <Typography variant="body">
+                  {formatImageAspectRatio(data.aspectRatio)}
+                </Typography>
+              </Field>
               <Field label="Prompt" className={s.fullWidth}>
                 <Typography variant="body">{data.prompt || '-'}</Typography>
               </Field>
@@ -333,7 +339,15 @@ export function BatchImageDetailsPage() {
                       }
                     }}
                   >
-                    <div className={s.itemMedia}>
+                    <div
+                      className={s.itemMedia}
+                      // the frame follows the format of the set: no crop
+                      style={
+                        data.aspectRatio
+                          ? { aspectRatio: data.aspectRatio.replace(':', ' / ') }
+                          : undefined
+                      }
+                    >
                       {item.file?.url ? (
                         <img
                           className={s.itemImage}

@@ -21,7 +21,9 @@ import {
   Textarea,
   Typography,
 } from '@/atoms';
+import { IMAGE_ASPECT_RATIO_OPTIONS } from '@/common/consts';
 import type { IBatchImgSet } from '@/common/types';
+import { VideoAspectRatio } from '@/common/types';
 import { Drawer, LoraSelect } from '@/components/molecules';
 import { AppShell } from '@/components/templates';
 
@@ -39,6 +41,7 @@ type CreateBatchImageValues = {
   count: string;
   prompt: string;
   loraId: string;
+  aspectRatio: VideoAspectRatio;
 };
 
 const ORDER_OPTIONS = [
@@ -58,6 +61,7 @@ const EMPTY_CREATE_VALUES: CreateBatchImageValues = {
   count: String(MIN_COUNT),
   prompt: '',
   loraId: '',
+  aspectRatio: VideoAspectRatio.Square,
 };
 
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
@@ -221,6 +225,7 @@ export function BatchImagesPage() {
     () => [
       { key: 'name', label: 'Batch image' },
       { key: 'count', label: <span className={s.alignRight}>Count</span> },
+      { key: 'format', label: 'Format' },
       { key: 'created', label: <span className={s.alignRight}>Created</span> },
       { key: 'updated', label: <span className={s.alignRight}>Updated</span> },
     ],
@@ -241,6 +246,11 @@ export function BatchImagesPage() {
         count: (
           <Typography variant="caption" tone="muted" className={s.alignRight}>
             {batchImage.count.toLocaleString()}
+          </Typography>
+        ),
+        format: (
+          <Typography variant="caption" tone="muted">
+            {batchImage.aspectRatio ?? '-'}
           </Typography>
         ),
         created: (
@@ -271,6 +281,7 @@ export function BatchImagesPage() {
             <Skeleton width={48} height={12} />
           </div>
         ),
+        format: <Skeleton width={40} height={12} />,
         created: (
           <div className={s.alignRight}>
             <Skeleton width={120} height={12} />
@@ -349,6 +360,7 @@ export function BatchImagesPage() {
       count: parsedCount!,
       prompt: createValues.prompt.trim(),
       loraId: createValues.loraId,
+      aspectRatio: createValues.aspectRatio,
     });
 
     setIsCreateOpen(false);
@@ -549,6 +561,27 @@ export function BatchImagesPage() {
               />
             </Field>
           </FormRow>
+
+          <Field
+            label="Format"
+            labelFor="batch-image-create-format"
+            hint="Aspect ratio of the images."
+          >
+            <Select
+              id="batch-image-create-format"
+              size="sm"
+              value={createValues.aspectRatio}
+              options={IMAGE_ASPECT_RATIO_OPTIONS}
+              onChange={(value) =>
+                setCreateValues((prev) => ({
+                  ...prev,
+                  aspectRatio: value as VideoAspectRatio,
+                }))
+              }
+              disabled={createMutation.isPending}
+              fullWidth
+            />
+          </Field>
 
           <Field
             label="LoRA"

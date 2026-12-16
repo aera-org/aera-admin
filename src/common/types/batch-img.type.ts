@@ -2,11 +2,14 @@ import type { ILora } from '@/common/types/lora.type.ts';
 
 import type { IFile } from './file.type.ts';
 import type { IScenario } from './scenario.type.ts';
+import type { VideoAspectRatio } from './video-generation.types.ts';
 
 export interface IBatchImgSet {
   id: string;
   name: string;
   count: number;
+  /** Image format; the same values as the videos. */
+  aspectRatio: VideoAspectRatio;
   createdAt: string;
   updatedAt: string;
 }
@@ -40,6 +43,7 @@ export interface BatchImgSetCreate {
   count: number;
   prompt: string;
   loraId: string;
+  aspectRatio?: VideoAspectRatio;
 }
 
 export interface BatchImgSetUpdate {
