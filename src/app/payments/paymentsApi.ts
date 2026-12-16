@@ -15,6 +15,7 @@ export async function getPayments(params: PaymentsQuery) {
   if (params.characterId) query.set('characterId', params.characterId);
   if (params.scenarioId) query.set('scenarioId', params.scenarioId);
   if (params.ref) query.set('ref', params.ref);
+  if (params.source) query.set('source', params.source);
   if (params.createdAfter) query.set('createdAfter', params.createdAfter);
   if (params.createdBefore) query.set('createdBefore', params.createdBefore);
   if (params.order) query.set('order', params.order);

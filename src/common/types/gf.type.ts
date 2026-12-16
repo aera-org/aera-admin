@@ -171,6 +171,46 @@ export interface IGfAnalytics {
     photosOpened: number;
     voices: number;
     gifts: number;
+    // Paid with stars from the mode, against those who wrote in it in the
+    // period. Spending air inside the mode is not a transaction here.
+    paid: {
+      activeUsers: number;
+      activeChats: number;
+      transactions: number;
+      customers: number;
+      payingChats: number;
+      stars: number;
+      subscriptionStars: number;
+      airStars: number;
+      otherStars: number;
+      usd: number;
+      // customers among those who wrote; chats with a payment among chats
+      userConversion: number;
+      chatConversion: number;
+      // stars per person who wrote, and per customer
+      arpu: number;
+      arpc: number;
+      transactionsPerCustomer: number;
+      // customers of the period with two payments from the mode or more
+      repeatCustomers: number;
+      repeatShare: number;
+    };
+    // by the paywall the purchase came from; null — not from a paywall
+    paidByPaywall: {
+      paywall: string | null;
+      payments: number;
+      payers: number;
+      stars: number;
+    }[];
+    // his messages in the mode before his first payment from it
+    firstPayment: { customers: number; median: number; average: number };
+    paidByCharacter: {
+      characterId: string;
+      name: string;
+      payments: number;
+      payers: number;
+      stars: number;
+    }[];
   };
   photos: { made: number; failed: number; share: number };
 }

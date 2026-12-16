@@ -36,12 +36,21 @@ type QueryUpdate = {
   characterId?: string;
   scenarioId?: string;
   ref?: string;
+  source?: string;
   createdAfter?: string;
   createdBefore?: string;
   order?: string;
   page?: number;
   pageSize?: number;
 };
+
+// where a payment was made from: the girlfriend mode marks it with its chat
+const SOURCE_OPTIONS = [
+  { label: 'Everywhere', value: '' },
+  { label: 'Girlfriend mode', value: 'gf' },
+  { label: 'Scenarios and other', value: 'scenario' },
+];
+const SOURCE_VALUES = new Set(['gf', 'scenario']);
 
 const ORDER_OPTIONS = [
   { label: 'Ascending', value: 'ASC' },
@@ -155,6 +164,7 @@ export function PaymentsPage() {
   const rawCharacterId = searchParams.get('characterId') ?? '';
   const rawScenarioId = searchParams.get('scenarioId') ?? '';
   const rawRef = searchParams.get('ref') ?? '';
+  const rawSource = searchParams.get('source') ?? '';
   const rawCreatedAfter = searchParams.get('createdAfter') ?? '';
   const rawCreatedBefore = searchParams.get('createdBefore') ?? '';
   const rawOrder = searchParams.get('order');
@@ -166,6 +176,7 @@ export function PaymentsPage() {
   const characterId = rawCharacterId.trim();
   const scenarioId = rawScenarioId.trim();
   const ref = rawRef.trim();
+  const source = SOURCE_VALUES.has(rawSource) ? rawSource : '';
   const createdAfter = rawCreatedAfter.trim();
   const createdBefore = rawCreatedBefore.trim();
   const order = ORDER_VALUES.has(rawOrder ?? '') ? rawOrder! : DEFAULT_ORDER;
@@ -198,6 +209,7 @@ export function PaymentsPage() {
         updateString('scenarioId', update.scenarioId);
       }
       if (update.ref !== undefined) updateString('ref', update.ref);
+      if (update.source !== undefined) updateString('source', update.source);
       if (update.createdAfter !== undefined) {
         updateString('createdAfter', update.createdAfter);
       }
@@ -367,6 +379,7 @@ export function PaymentsPage() {
       characterId: characterId || undefined,
       scenarioId: scenarioId || undefined,
       ref: ref || undefined,
+      source: (source || undefined) as 'gf' | 'scenario' | undefined,
       createdAfter: createdAfter || undefined,
       createdBefore: createdBefore || undefined,
       order: order as 'ASC' | 'DESC',
@@ -379,6 +392,7 @@ export function PaymentsPage() {
       planId,
       ref,
       scenarioId,
+      source,
       userId,
     ],
   );
@@ -480,7 +494,16 @@ export function PaymentsPage() {
             -
           </Typography>
         ),
-        scenario: (
+        // paid from the girlfriend mode: no scenario, the chat of the mode
+        scenario: payment.gfChatId ? (
+          <Button
+            variant="text"
+            size="sm"
+            onClick={() => navigate(`/gf/chats/${payment.gfChatId}`)}
+          >
+            as girlfriend
+          </Button>
+        ) : (
           <Typography
             variant="body"
             tone={payment.scenario ? undefined : 'muted'}
@@ -694,6 +717,22 @@ export function PaymentsPage() {
               initialValue={rawRef}
               onChange={handleRefChange}
             />
+            <Field
+              className={s.filterFieldSm}
+              label="Paid from"
+              labelFor="payment-source"
+            >
+              <Select
+                id="payment-source"
+                options={SOURCE_OPTIONS}
+                value={source}
+                size="sm"
+                variant="ghost"
+                onChange={(value) =>
+                  updateSearchParams({ source: value, page: 1 })
+                }
+              />
+            </Field>
             <Field
               className={s.filterFieldSm}
               label="Created after"

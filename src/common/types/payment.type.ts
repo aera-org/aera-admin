@@ -17,6 +17,11 @@ export interface IPayment {
   user: ITgUser;
   plan: IPlan;
   ref: string | null;
+  // paid from the girlfriend mode: the chat of the mode; the character is
+  // then the girl of that chat and there is no scenario
+  gfChatId: string | null;
+  // the paywall the purchase came from; null — not from a paywall
+  paywall: string | null;
   createdAt: string;
 }
 
@@ -26,6 +31,8 @@ export interface PaymentsQuery {
   characterId?: string;
   scenarioId?: string;
   ref?: string;
+  // where it was paid from: the girlfriend mode, or everything else
+  source?: 'gf' | 'scenario';
   createdAfter?: string;
   createdBefore?: string;
   order?: 'ASC' | 'DESC';
