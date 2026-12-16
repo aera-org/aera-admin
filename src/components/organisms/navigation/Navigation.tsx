@@ -142,6 +142,16 @@ const NAV: Record<NavSection, NavItem[][]> = {
       { label: 'Chats', to: '/web/chats', icon: <SendIcon /> },
       { label: 'Plans', to: '/web/plans', icon: <DollarSignIcon /> },
       { label: 'Payments', to: '/web/payments', icon: <DollarSignIcon /> },
+      // email broadcast: X only for now, R is not set up yet
+      ...(isX
+        ? [
+            {
+              label: 'Email Broadcast',
+              to: '/web/email-broadcast',
+              icon: <RadioIcon />,
+            },
+          ]
+        : []),
       { label: 'Config', to: '/web/config', icon: <SlidersIcon /> },
     ],
   ],

@@ -86,6 +86,7 @@ export { VideoPromptUpdatePage } from './video-prompts/VideoPromptUpdatePage';
 export { VideoDetailsPage } from './videos/VideoDetailsPage';
 export { VideosPage } from './videos/VideosPage';
 export { VoicesPage } from './voices/VoicesPage';
+export { EmailBroadcastPage } from './web/email-broadcast/EmailBroadcastPage';
 export { WebPaymentsPage } from './web/payments/WebPaymentsPage';
 export { WebPlansPage } from './web/plans/WebPlansPage';
 export { WebUserDetailsPage } from './web/users/WebUserDetailsPage';

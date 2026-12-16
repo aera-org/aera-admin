@@ -38,6 +38,7 @@ import {
   CustomersPage,
   DatasetDetailsPage,
   DatasetsPage,
+  EmailBroadcastPage,
   FirstPurchaseOfferPage,
   ForgotPasswordPage,
   GenerateImagePage,
@@ -225,6 +226,13 @@ export function AppRoutes() {
           <Route path="/web/chats" element={<WebStubPage title="Chats" />} />
           <Route path="/web/plans" element={<WebPlansPage />} />
           <Route path="/web/payments" element={<WebPaymentsPage />} />
+          {/* email broadcast: X only for now, R is not set up yet */}
+          {isX ? (
+            <Route
+              path="/web/email-broadcast"
+              element={<EmailBroadcastPage />}
+            />
+          ) : null}
           <Route path="/web/config" element={<ConfigPage scope="web" />} />
           {isX ? (
             <>
