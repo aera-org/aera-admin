@@ -15,7 +15,6 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
     offer_air_discount: 'First purchase offer: AIR discount, %',
     offer_active_days: 'First purchase offer: sent on this active day',
     offer_auto_send: 'First purchase offer: auto-send (1 — on, 0 — off)',
-    gf_share: 'Girlfriend mode: share of users who have it, % (testers always do)',
     gf_pause_minutes:
       'Girlfriend mode: a silence this long in a meeting gets one reaction, minutes',
     gf_scene_close_hours:
@@ -76,7 +75,18 @@ const NOT_X_KEYS: Record<ConfigScope, Set<string>> = {
   web: new Set(),
 };
 
+/**
+ * Keys nothing reads any more. They stay in the database (the keys are an
+ * enumeration there) and are not shown: a setting that changes nothing.
+ */
+const RETIRED_KEYS: Record<ConfigScope, Set<string>> = {
+  // the girlfriend mode is open to everyone: no rollout share
+  tg: new Set(['gf_share']),
+  web: new Set(),
+};
+
 export function isConfigKeyVisible(scope: ConfigScope, key: string) {
+  if (RETIRED_KEYS[scope].has(key)) return false;
   if (isX) return !NOT_X_KEYS[scope].has(key);
 
   return !X_ONLY_KEYS[scope].has(key);

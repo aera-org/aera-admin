@@ -163,7 +163,7 @@ export function GfChatsPage() {
         ) : error ? null : (
           <EmptyState
             title="No chats yet"
-            description="They appear when a tester starts one with /girlfriend, or after a simulated run."
+            description="They appear when somebody starts one: /girlfriend in the bot, or her card in the mini app."
           />
         )}
       </Container>

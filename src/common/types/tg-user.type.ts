@@ -18,7 +18,7 @@ export interface ITgUser {
   air: number;
   fuel: number;
   isBlocked: boolean;
-  /** Sees girlfriend mode regardless of the rollout share. */
+  /** A girlfriend mode tester: the clock of their chats may be moved. */
   gfTester?: boolean;
   subscribedUntil?: string | null;
   lastActivityAt: string;
