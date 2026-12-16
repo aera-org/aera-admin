@@ -16,11 +16,15 @@ const webUserKeys = {
   details: (id: string) => ['web-users', 'detail', id] as const,
 };
 
-export function useWebUsers(params: WebUsersListParams) {
+export function useWebUsers(
+  params: WebUsersListParams,
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: webUserKeys.list(params),
     queryFn: () => getWebUsers(params),
     placeholderData: (previousData) => previousData,
+    enabled: options.enabled ?? true,
   });
 }
 

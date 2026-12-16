@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useCharacters } from '@/app/characters';
@@ -7,6 +8,7 @@ import {
   useSendEmailBroadcastTest,
 } from '@/app/email-broadcast';
 import { notifyError } from '@/app/toast';
+import { useWebUsers } from '@/app/web-users';
 import { SendIcon } from '@/assets/icons';
 import {
   Alert,
@@ -17,8 +19,10 @@ import {
   FormRow,
   Input,
   Modal,
+  Popover,
   Select,
   Stack,
+  Tag,
   Textarea,
   Typography,
 } from '@/atoms';
@@ -26,6 +30,7 @@ import type {
   EmailBroadcastFilters,
   EmailBroadcastMessage,
   IFile,
+  IWebUser,
 } from '@/common/types';
 import { FileDir } from '@/common/types';
 import { FileUpload, SearchSelect } from '@/components/molecules';
@@ -103,6 +108,13 @@ function parseAmount(value: string) {
   return parsed;
 }
 
+function formatWebUserName(user: IWebUser) {
+  const fullName = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
+  if (fullName) return fullName;
+  if (user.username?.trim()) return `@${user.username.trim()}`;
+  return 'No name';
+}
+
 /** a path of the web app, or an http(s) url */
 function isValidLink(value: string) {
   if (value.startsWith('/')) return !value.startsWith('//');
@@ -125,7 +137,13 @@ export function EmailBroadcastPage() {
   const [lastVisitedAfter, setLastVisitedAfter] = useState('');
   const [lastVisitedBefore, setLastVisitedBefore] = useState('');
   const [amount, setAmount] = useState('');
-  const [userIdsText, setUserIdsText] = useState('');
+  const [userSearch, setUserSearch] = useState('');
+  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [selectedUsersMeta, setSelectedUsersMeta] = useState<
+    Record<string, { label: string; meta: string }>
+  >({});
+  const [bulkUserIds, setBulkUserIds] = useState('');
 
   const [characterId, setCharacterId] = useState('');
   const [characterLabel, setCharacterLabel] = useState('');
@@ -179,7 +197,69 @@ export function EmailBroadcastPage() {
     if (!value) setIsLastChat(false);
   };
 
-  const userIds = useMemo(() => parseList(userIdsText), [userIdsText]);
+  const debouncedUserSearch = useDebouncedValue(userSearch, SEARCH_DEBOUNCE_MS);
+  const webUsersQuery = useWebUsers(
+    {
+      search: debouncedUserSearch.trim() || undefined,
+      isAnonymous: false,
+      order: 'DESC',
+      skip: 0,
+      take: 20,
+    },
+    { enabled: audienceMode === 'users' },
+  );
+  const selectedUserIdSet = useMemo(
+    () => new Set(selectedUserIds),
+    [selectedUserIds],
+  );
+  // only those who can get an email
+  const userOptions = useMemo(
+    () =>
+      (webUsersQuery.data?.data ?? []).filter(
+        (user) => user.email && !selectedUserIdSet.has(user.id),
+      ),
+    [selectedUserIdSet, webUsersQuery.data?.data],
+  );
+  const parsedBulkUserIds = useMemo(
+    () => parseList(bulkUserIds),
+    [bulkUserIds],
+  );
+
+  const addSelectedUser = (user: IWebUser) => {
+    setSelectedUserIds((prev) =>
+      prev.includes(user.id) ? prev : [...prev, user.id],
+    );
+    setSelectedUsersMeta((prev) => ({
+      ...prev,
+      [user.id]: { label: user.email ?? user.id, meta: user.id },
+    }));
+    setUserSearch('');
+    setIsUserPickerOpen(false);
+  };
+
+  const addBulkUsers = () => {
+    if (!parsedBulkUserIds.length) return;
+    setSelectedUserIds((prev) =>
+      Array.from(new Set([...prev, ...parsedBulkUserIds])),
+    );
+    setSelectedUsersMeta((prev) => {
+      const next = { ...prev };
+      for (const id of parsedBulkUserIds) {
+        next[id] ??= { label: id, meta: 'Pasted ID' };
+      }
+      return next;
+    });
+    setBulkUserIds('');
+  };
+
+  const removeSelectedUser = (id: string) => {
+    setSelectedUserIds((prev) => prev.filter((userId) => userId !== id));
+  };
+
+  const handleUserPickerOpenChange = (open: boolean) => {
+    setIsUserPickerOpen(open);
+    if (!open) setUserSearch('');
+  };
   const testEmails = useMemo(
     () => parseList(testEmailsText),
     [testEmailsText],
@@ -205,8 +285,8 @@ export function EmailBroadcastPage() {
   const validationErrors = useMemo<ValidationErrors>(() => {
     const errors: ValidationErrors = { ...messageErrors };
 
-    if (audienceMode === 'users' && userIds.length === 0) {
-      errors.audience = 'Paste at least one web user ID.';
+    if (audienceMode === 'users' && selectedUserIds.length === 0) {
+      errors.audience = 'Select at least one user.';
     }
 
     if (audienceMode === 'filters') {
@@ -249,8 +329,8 @@ export function EmailBroadcastPage() {
     lastVisitedAfter,
     lastVisitedBefore,
     messageErrors,
+    selectedUserIds.length,
     subscriptionFilter,
-    userIds.length,
   ]);
 
   const errors = showErrors ? validationErrors : {};
@@ -267,7 +347,7 @@ export function EmailBroadcastPage() {
 
   const buildFilters = (): EmailBroadcastFilters => {
     if (audienceMode === 'users') {
-      return { userIds };
+      return { userIds: selectedUserIds };
     }
 
     const filters: EmailBroadcastFilters = {};
@@ -301,7 +381,11 @@ export function EmailBroadcastPage() {
     setLastVisitedAfter('');
     setLastVisitedBefore('');
     setAmount('');
-    setUserIdsText('');
+    setUserSearch('');
+    setIsUserPickerOpen(false);
+    setSelectedUserIds([]);
+    setSelectedUsersMeta({});
+    setBulkUserIds('');
     setCharacterId('');
     setCharacterLabel('');
     setCharacterSearch('');
@@ -554,20 +638,118 @@ export function EmailBroadcastPage() {
               ) : null}
 
               {audienceMode === 'users' ? (
-                <Field
-                  label="Web user IDs"
-                  hint="Use spaces, commas, or new lines as separators. Users who turned emails off are skipped."
-                >
-                  <Textarea
-                    size="sm"
-                    rows={3}
-                    value={userIdsText}
-                    onChange={(event) => setUserIdsText(event.target.value)}
-                    placeholder="00000000-0000-0000-0000-000000000000"
-                    disabled={isBusy}
-                    fullWidth
-                  />
-                </Field>
+                <Stack gap="12px">
+                  <Field
+                    label="Find users"
+                    hint="Search by email, name or username. Only users with an email are listed."
+                  >
+                    <Popover
+                      open={isUserPickerOpen}
+                      onOpenChange={handleUserPickerOpenChange}
+                      disableTriggerToggle
+                      trigger={
+                        <div className={s.userPickerTrigger}>
+                          <Input
+                            size="sm"
+                            value={userSearch}
+                            onFocus={() => setIsUserPickerOpen(true)}
+                            onChange={(event) => {
+                              setUserSearch(event.target.value);
+                              if (!isUserPickerOpen) setIsUserPickerOpen(true);
+                            }}
+                            iconLeft={<MagnifyingGlassIcon />}
+                            placeholder="Start typing an email..."
+                            disabled={isBusy}
+                            fullWidth
+                          />
+                        </div>
+                      }
+                      content={
+                        <div className={s.userPickerMenu}>
+                          {webUsersQuery.isLoading ? (
+                            <Typography variant="caption" tone="muted">
+                              Loading users...
+                            </Typography>
+                          ) : userOptions.length === 0 ? (
+                            <Typography variant="caption" tone="muted">
+                              No users found.
+                            </Typography>
+                          ) : (
+                            <div className={s.userPickerList}>
+                              {userOptions.map((user) => (
+                                <Button
+                                  key={user.id}
+                                  variant="ghost"
+                                  size="sm"
+                                  className={s.userOption}
+                                  onClick={() => addSelectedUser(user)}
+                                  fullWidth
+                                >
+                                  <span className={s.userOptionContent}>
+                                    <Typography as="span" variant="control">
+                                      {user.email}
+                                    </Typography>
+                                    <Typography
+                                      as="span"
+                                      variant="caption"
+                                      tone="muted"
+                                    >
+                                      {`${formatWebUserName(user)} / ${user.id}`}
+                                    </Typography>
+                                  </span>
+                                </Button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      }
+                    />
+                  </Field>
+
+                  <Field
+                    label="Paste user IDs"
+                    hint="Web user IDs, separated by spaces, commas or new lines. Users who turned emails off are skipped."
+                  >
+                    <Stack gap="8px">
+                      <Textarea
+                        size="sm"
+                        rows={2}
+                        value={bulkUserIds}
+                        onChange={(event) => setBulkUserIds(event.target.value)}
+                        placeholder="00000000-0000-0000-0000-000000000000"
+                        disabled={isBusy}
+                        fullWidth
+                      />
+                      <div className={s.inlineActions}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={addBulkUsers}
+                          disabled={isBusy || parsedBulkUserIds.length === 0}
+                        >
+                          Add IDs
+                        </Button>
+                        <Typography variant="caption" tone="muted">
+                          {parsedBulkUserIds.length > 0
+                            ? `${parsedBulkUserIds.length} IDs ready`
+                            : 'No IDs parsed'}
+                        </Typography>
+                      </div>
+                    </Stack>
+                  </Field>
+
+                  {selectedUserIds.length > 0 ? (
+                    <div className={s.selectedUsers}>
+                      {selectedUserIds.map((id) => (
+                        <Tag key={id} onRemove={() => removeSelectedUser(id)}>
+                          {`${selectedUsersMeta[id]?.label ?? id}${
+                            selectedUsersMeta[id]?.label === id ? '' : ` (${id})`
+                          }`}
+                        </Tag>
+                      ))}
+                    </div>
+                  ) : null}
+                </Stack>
               ) : null}
             </Stack>
           </div>
