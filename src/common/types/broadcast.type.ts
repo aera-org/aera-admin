@@ -11,6 +11,8 @@ export interface BroadcastFilters {
   characterId?: string;
   /** With characterId: only if their open chat (the last one) is with it. */
   isLast?: boolean;
+  /** With characterId: only if they wrote to it the most (favorite). */
+  isFavorite?: boolean;
 }
 
 export enum MessageActionType {

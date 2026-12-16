@@ -165,6 +165,7 @@ export function BroadcastPage() {
   const [characterLabel, setCharacterLabel] = useState('');
   const [characterSearch, setCharacterSearch] = useState('');
   const [isLastChat, setIsLastChat] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
 
   const [userSearch, setUserSearch] = useState('');
   const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
@@ -235,7 +236,10 @@ export function BroadcastPage() {
     setCharacterLabel(
       characterOptions.find((option) => option.id === value)?.label ?? '',
     );
-    if (!value) setIsLastChat(false);
+    if (!value) {
+      setIsLastChat(false);
+      setIsFavorite(false);
+    }
   };
 
   const selectedUserIdSet = useMemo(
@@ -460,6 +464,7 @@ export function BroadcastPage() {
     if (characterId) {
       filters.characterId = characterId;
       if (isLastChat) filters.isLast = true;
+      if (isFavorite) filters.isFavorite = true;
     }
 
     return filters;
@@ -656,17 +661,30 @@ export function BroadcastPage() {
                       disabled={createMutation.isPending}
                     />
                   </Field>
-                  <Field
-                    label="Last chat"
-                    hint="Only users whose open chat (the last one) is with this character."
-                  >
-                    <Checkbox
-                      checked={isLastChat}
-                      onChange={(event) => setIsLastChat(event.target.checked)}
-                      label="Their last chat is with this character"
-                      disabled={!characterId || createMutation.isPending}
-                    />
-                  </Field>
+                  <Stack gap="8px">
+                    <Field
+                      label="Last chat"
+                      hint="Only users whose open chat (the last one) is with this character."
+                    >
+                      <Checkbox
+                        checked={isLastChat}
+                        onChange={(event) => setIsLastChat(event.target.checked)}
+                        label="Their last chat is with this character"
+                        disabled={!characterId || createMutation.isPending}
+                      />
+                    </Field>
+                    <Field
+                      label="Favorite"
+                      hint="Only users who wrote to this character the most (all its scenarios). Updated every 15 minutes."
+                    >
+                      <Checkbox
+                        checked={isFavorite}
+                        onChange={(event) => setIsFavorite(event.target.checked)}
+                        label="It is their favorite character"
+                        disabled={!characterId || createMutation.isPending}
+                      />
+                    </Field>
+                  </Stack>
                 </FormRow>
               ) : null}
 
@@ -1058,7 +1076,8 @@ export function BroadcastPage() {
           {audienceMode === 'filters' && characterId ? (
             <Typography variant="body" tone="muted">
               Only users who had a chat with {characterLabel || 'this character'}
-              {isLastChat ? ', and it is their last chat' : ''}.
+              {isLastChat ? ', and it is their last chat' : ''}
+              {isFavorite ? ', and it is their favorite character' : ''}.
             </Typography>
           ) : null}
           {isX && isRvb && audienceMode !== 'users' ? (
