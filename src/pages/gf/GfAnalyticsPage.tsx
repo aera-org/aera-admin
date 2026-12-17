@@ -31,6 +31,7 @@ const DENOMINATOR_TIP =
 const PAYWALL_LABEL: Record<string, string> = {
   ContinueChatPaywall: 'Message limit',
   MorePhotosPaywall: 'Photo limit',
+  LockedPhotosPaywall: 'Unopened photos',
   NewChatPaywall: 'Start over',
   NotEnoughAir: 'Not enough credits',
 };
