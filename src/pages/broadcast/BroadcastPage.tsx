@@ -1,7 +1,11 @@
 import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { useEffect, useMemo, useState } from 'react';
 
-import { useBroadcastCount, useCreateBroadcast } from '@/app/broadcast';
+import {
+  useBroadcastCount,
+  useCreateBroadcast,
+  useTranslateBroadcast,
+} from '@/app/broadcast';
 import { useCharacters } from '@/app/characters';
 import { notifyError } from '@/app/toast';
 import { useUsers } from '@/app/users';
@@ -20,6 +24,7 @@ import {
   Select,
   Stack,
   Switch,
+  Tabs,
   Tag,
   Textarea,
   Typography,
@@ -28,10 +33,17 @@ import { isX } from '@/common/is-x';
 import type {
   BroadcastDto,
   BroadcastFilters,
+  BroadcastI18n,
+  BroadcastLanguage,
   IFile,
   ITgUser,
 } from '@/common/types';
-import { FileDir, MessageActionType } from '@/common/types';
+import {
+  BROADCAST_I18N_LANGUAGES,
+  BROADCAST_LANGUAGE_NAMES,
+  FileDir,
+  MessageActionType,
+} from '@/common/types';
 import { FileUpload, SearchSelect } from '@/components/molecules';
 import { AppShell } from '@/components/templates';
 
@@ -54,7 +66,12 @@ type ValidationErrors = {
   amount?: string;
   actionTexts?: Record<number, string>;
   actionValues?: Record<number, string>;
+  translations?: string;
 };
+
+// Telegram: a message text, a caption of a photo or video
+const TEXT_LIMIT = 4096;
+const CAPTION_LIMIT = 1024;
 
 const USER_SEARCH_DEBOUNCE_MS = 300;
 
@@ -182,6 +199,16 @@ export function BroadcastPage() {
   const [messageActions, setMessageActions] = useState<MessageActionDraft[]>(
     [],
   );
+
+  // translations of the English text and button labels, editable
+  const translateMutation = useTranslateBroadcast();
+  const [translations, setTranslations] = useState<BroadcastI18n | null>(null);
+  const [translatedFrom, setTranslatedFrom] = useState<string | null>(null);
+  const [failedLanguages, setFailedLanguages] = useState<BroadcastLanguage[]>(
+    [],
+  );
+  const [translationLanguage, setTranslationLanguage] =
+    useState<BroadcastLanguage>('ru');
 
   const [showErrors, setShowErrors] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -347,18 +374,108 @@ export function BroadcastPage() {
       }
     });
 
+    const limit = imageFile || videoFile ? CAPTION_LIMIT : TEXT_LIMIT;
+    if (messageText.trim().length > limit) {
+      errors.messageText = `Too long: ${messageText.trim().length}/${limit}.`;
+    }
+
+    for (const language of BROADCAST_I18N_LANGUAGES) {
+      const translation = translations?.[language];
+      if (!translation) continue;
+      const name = BROADCAST_LANGUAGE_NAMES[language];
+
+      if (!translation.text.trim()) {
+        errors.translations = `${name}: enter the text or remove the language.`;
+      } else if (translation.text.trim().length > limit) {
+        errors.translations = `${name}: too long, ${translation.text.trim().length}/${limit}.`;
+      } else if (
+        translation.actions.length !== messageActions.length ||
+        translation.actions.some((label) => !label.trim())
+      ) {
+        errors.translations = `${name}: a label for each button.`;
+      }
+    }
+
     return errors;
   }, [
     amount,
     audienceMode,
     characterId,
+    imageFile,
     lastVisitedAfter,
     lastVisitedBefore,
     messageActions,
     messageText,
     selectedUserIds.length,
     subscriptionFilter,
+    translations,
+    videoFile,
   ]);
+
+  const translationSource = JSON.stringify({
+    text: messageText.trim(),
+    actions: messageActions.map((action) => action.text.trim()),
+  });
+  const translationsOutdated = Boolean(
+    translations && translatedFrom !== translationSource,
+  );
+  const translatedLanguages = BROADCAST_I18N_LANGUAGES.filter(
+    (language) => translations?.[language],
+  );
+  const activeTranslation = translations?.[translationLanguage] ?? null;
+  const textLimit = imageFile || videoFile ? CAPTION_LIMIT : TEXT_LIMIT;
+
+  const handleTranslate = async () => {
+    if (!messageText.trim()) {
+      setShowErrors(true);
+      return;
+    }
+
+    try {
+      const result = await translateMutation.mutateAsync({
+        text: messageText.trim(),
+        actions: messageActions.map((action) => action.text.trim()),
+      });
+      setTranslations(result.translations);
+      setFailedLanguages(result.failed);
+      setTranslatedFrom(translationSource);
+      const first = BROADCAST_I18N_LANGUAGES.find(
+        (language) => result.translations[language],
+      );
+      if (first) setTranslationLanguage(first);
+    } catch {
+      // Errors are handled in mutation callbacks.
+    }
+  };
+
+  const updateTranslation = (
+    language: BroadcastLanguage,
+    change: (translation: { text: string; actions: string[] }) => {
+      text: string;
+      actions: string[];
+    },
+  ) => {
+    setTranslations((prev) => {
+      const current = prev?.[language];
+      if (!prev || !current) return prev;
+      return { ...prev, [language]: change(current) };
+    });
+  };
+
+  const removeTranslation = (language: BroadcastLanguage) => {
+    if (!translations) return;
+    const next = { ...translations };
+    delete next[language];
+    const rest = BROADCAST_I18N_LANGUAGES.find((lang) => next[lang]);
+    setTranslations(rest ? next : null);
+    if (rest) setTranslationLanguage(rest);
+  };
+
+  const clearTranslations = () => {
+    setTranslations(null);
+    setTranslatedFrom(null);
+    setFailedLanguages([]);
+  };
 
   const errors = showErrors ? validationErrors : {};
   const isValid = Object.keys(validationErrors).length === 0;
@@ -384,6 +501,7 @@ export function BroadcastPage() {
     setImageFile(null);
     setVideoFile(null);
     setMessageActions([]);
+    clearTranslations();
     setShowErrors(false);
     setIsConfirmOpen(false);
     setAllUsersConfirmed(false);
@@ -482,6 +600,18 @@ export function BroadcastPage() {
             type: item.type,
           }))
         : undefined,
+      i18n:
+        translations && Object.keys(translations).length
+          ? Object.fromEntries(
+              Object.entries(translations).map(([language, translation]) => [
+                language,
+                {
+                  text: translation.text.trim(),
+                  actions: translation.actions.map((label) => label.trim()),
+                },
+              ]),
+            )
+          : undefined,
     },
     filters: buildFilters(),
   });
@@ -1027,6 +1157,139 @@ export function BroadcastPage() {
                   </ButtonGroup>
                 </Stack>
               </Field>
+
+              <Field
+                label="Translations"
+                hint="The text above is English. Users of the other bot languages get its translation; check and edit before sending."
+                error={errors.translations}
+              >
+                <Stack gap="12px">
+                  <ButtonGroup>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleTranslate}
+                      loading={translateMutation.isPending}
+                      disabled={
+                        createMutation.isPending ||
+                        translateMutation.isPending ||
+                        !messageText.trim()
+                      }
+                    >
+                      {translations ? 'Translate again' : 'Add i18n'}
+                    </Button>
+                    {translations ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        tone="danger"
+                        onClick={clearTranslations}
+                        disabled={createMutation.isPending}
+                      >
+                        Remove translations
+                      </Button>
+                    ) : null}
+                  </ButtonGroup>
+
+                  {translateMutation.isPending ? (
+                    <Typography variant="caption" tone="muted">
+                      Translating into {BROADCAST_I18N_LANGUAGES.length}{' '}
+                      languages, about half a minute...
+                    </Typography>
+                  ) : null}
+
+                  {translationsOutdated ? (
+                    <Alert
+                      tone="warning"
+                      title="Translations are outdated"
+                      description="The English text or buttons changed after the translation. Translate again or edit them."
+                    />
+                  ) : null}
+
+                  {failedLanguages.length ? (
+                    <Alert
+                      tone="warning"
+                      title="Not translated"
+                      description={`${failedLanguages
+                        .map((language) => BROADCAST_LANGUAGE_NAMES[language])
+                        .join(', ')}: these users get English. Translate again to retry.`}
+                    />
+                  ) : null}
+
+                  {activeTranslation ? (
+                    <Stack gap="12px">
+                      <Tabs
+                        items={translatedLanguages.map((language) => ({
+                          value: language,
+                          label: BROADCAST_LANGUAGE_NAMES[language],
+                        }))}
+                        value={translationLanguage}
+                        onChange={(value) =>
+                          setTranslationLanguage(value as BroadcastLanguage)
+                        }
+                      />
+                      <Field
+                        label={`Text (${BROADCAST_LANGUAGE_NAMES[translationLanguage]})`}
+                        hint={`${activeTranslation.text.trim().length}/${textLimit}`}
+                        labelFor="broadcast-translation-text"
+                      >
+                        <Textarea
+                          id="broadcast-translation-text"
+                          size="sm"
+                          rows={4}
+                          value={activeTranslation.text}
+                          onChange={(event) =>
+                            updateTranslation(translationLanguage, (prev) => ({
+                              ...prev,
+                              text: event.target.value,
+                            }))
+                          }
+                          disabled={createMutation.isPending}
+                          fullWidth
+                        />
+                      </Field>
+                      {messageActions.map((action, index) => (
+                        <Field
+                          key={`broadcast-translation-action-${index}`}
+                          label={`Button ${index + 1}: ${action.text || '—'}`}
+                          labelFor={`broadcast-translation-action-${index}`}
+                        >
+                          <Input
+                            id={`broadcast-translation-action-${index}`}
+                            size="sm"
+                            value={activeTranslation.actions[index] ?? ''}
+                            onChange={(event) =>
+                              updateTranslation(translationLanguage, (prev) => {
+                                const actions = messageActions.map(
+                                  (_, i) => prev.actions[i] ?? '',
+                                );
+                                actions[index] = event.target.value;
+                                return { ...prev, actions };
+                              })
+                            }
+                            disabled={createMutation.isPending}
+                            fullWidth
+                          />
+                        </Field>
+                      ))}
+                      <div className={s.inlineActions}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          tone="danger"
+                          onClick={() => removeTranslation(translationLanguage)}
+                          disabled={createMutation.isPending}
+                        >
+                          Remove {BROADCAST_LANGUAGE_NAMES[translationLanguage]}
+                        </Button>
+                        <Typography variant="caption" tone="muted">
+                          Its users get English then.
+                        </Typography>
+                      </div>
+                    </Stack>
+                  ) : null}
+                </Stack>
+              </Field>
             </Stack>
           </div>
         </Stack>
@@ -1078,6 +1341,20 @@ export function BroadcastPage() {
               Only users who had a chat with {characterLabel || 'this character'}
               {isLastChat ? ', and it is their last chat' : ''}
               {isFavorite ? ', and it is their favorite character' : ''}.
+            </Typography>
+          ) : null}
+          {countMutation.data?.byLanguage ? (
+            <Typography variant="body" tone="muted">
+              By language:{' '}
+              {Object.entries(countMutation.data.byLanguage)
+                .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+                .map(([language, n]) => {
+                  const english =
+                    language !== 'en' &&
+                    !translations?.[language as BroadcastLanguage];
+                  return `${language} ${numberFormatter.format(n ?? 0)}${english ? ' (English)' : ''}`;
+                })
+                .join(' · ')}
             </Typography>
           ) : null}
           {isX && isRvb && audienceMode !== 'users' ? (

@@ -1,9 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { notifyError, notifySuccess } from '@/app/toast';
-import type { BroadcastDto } from '@/common/types';
+import type { BroadcastDto, BroadcastTranslateDto } from '@/common/types';
 
-import { countBroadcastUsers, createBroadcast } from './broadcastApi';
+import {
+  countBroadcastUsers,
+  createBroadcast,
+  translateBroadcast,
+} from './broadcastApi';
 
 export function useBroadcastCount() {
   return useMutation({
@@ -22,6 +26,15 @@ export function useCreateBroadcast() {
     },
     onError: (error) => {
       notifyError(error, 'Unable to send broadcast.');
+    },
+  });
+}
+
+export function useTranslateBroadcast() {
+  return useMutation({
+    mutationFn: (payload: BroadcastTranslateDto) => translateBroadcast(payload),
+    onError: (error) => {
+      notifyError(error, 'Unable to translate the broadcast.');
     },
   });
 }
