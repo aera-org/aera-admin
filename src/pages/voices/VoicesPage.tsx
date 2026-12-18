@@ -6,6 +6,7 @@ import { useDeleteVoice, useVoices } from '@/app/voices';
 import { PlusIcon, TrashIcon } from '@/assets/icons';
 import {
   Alert,
+  Badge,
   Button,
   Container,
   EmptyState,
@@ -198,7 +199,10 @@ export function VoicesPage() {
       voices.map((voice) => ({
         voice: (
           <div className={s.voiceCell}>
-            <Typography variant="body">{voice.name}</Typography>
+            <div className={s.voiceName}>
+              <Typography variant="body">{voice.name}</Typography>
+              {voice.isDefault ? <Badge tone="success">Default</Badge> : null}
+            </div>
             <Typography variant="caption" tone="muted">
               {voice.id}
             </Typography>

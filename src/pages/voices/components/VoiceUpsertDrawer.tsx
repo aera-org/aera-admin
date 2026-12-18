@@ -19,6 +19,7 @@ type Values = {
   name: string;
   key: string;
   type: VoiceType[];
+  isDefault: boolean;
 };
 
 const SAMPLE_ACCEPT =
@@ -40,6 +41,7 @@ export function VoiceUpsertDrawer({
     name: voice?.name ?? '',
     key: voice?.key ?? '',
     type: normalizeVoiceTypes(voice?.type ?? []),
+    isDefault: voice?.isDefault ?? false,
   }));
   const [sampleFile, setSampleFile] = useState<IFile | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -66,6 +68,7 @@ export function VoiceUpsertDrawer({
       name: values.name.trim(),
       key: values.key.trim(),
       type: values.type,
+      isDefault: values.isDefault,
       ...(sampleFile ? { sampleId: sampleFile.id } : {}),
     };
 
@@ -140,6 +143,23 @@ export function VoiceUpsertDrawer({
               />
             ))}
           </FormRow>
+        </Field>
+
+        <Field
+          label="Default"
+          hint="Offered first on the web and spoken by characters without a voice. Only one voice is the default: this one takes it from the previous."
+        >
+          <Checkbox
+            checked={values.isDefault}
+            onChange={(event) =>
+              setValues((prev) => ({
+                ...prev,
+                isDefault: event.target.checked,
+              }))
+            }
+            label="Default voice"
+            disabled={isBusy}
+          />
         </Field>
 
         {voice?.sampleUrl ? (

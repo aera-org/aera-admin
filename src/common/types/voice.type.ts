@@ -25,6 +25,8 @@ export interface IVoice {
   key: string;
   sampleUrl?: string;
   type: VoiceType[];
+  /** offered first on the web; spoken by characters without a voice */
+  isDefault: boolean;
   createdAt: string;
 }
 
@@ -33,6 +35,7 @@ export interface CreateVoiceDto {
   key: string;
   type: VoiceType[];
   sampleId?: string;
+  isDefault?: boolean;
 }
 
 export interface UpdateVoiceDto {
@@ -40,4 +43,5 @@ export interface UpdateVoiceDto {
   key?: string;
   type?: VoiceType[];
   sampleId?: string;
+  isDefault?: boolean;
 }

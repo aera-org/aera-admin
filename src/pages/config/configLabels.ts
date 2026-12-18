@@ -43,6 +43,7 @@ export const CONFIG_LABELS: Record<ConfigScope, Record<string, string>> = {
     credits_price_message: `Message price, ${tokenName}`,
     credits_price_video: `Video price, ${tokenName}`,
     credits_price_image: `Image price, ${tokenName}`,
+    credits_price_voice: `Voice message price, ${tokenName}`,
     credits_price_generation_video_low_per_sec: `Generation video 720p, ${tokenName}s / sec`,
     credits_price_generation_video_medium_per_sec: `Generation video 1024p, ${tokenName}s / sec`,
     credits_price_generation_sound_per_sec: `Generation sound extra, ${tokenName}s / sec`,
