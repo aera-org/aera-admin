@@ -1,5 +1,6 @@
-// Girlfriend mode data of a character: the card (written by hand) and the
-// seed (written by a model from the card).
+// Girlfriend mode data of a character, one per scenario of hers (the seed is
+// written by a model from the scenario, the card too) and one more without a
+// scenario: the ordinary one, a card written by hand and a seed from it.
 export interface IGfSeed {
   canon: string[];
   now: { text: string; inDays?: number }[];
@@ -11,10 +12,25 @@ export interface IGfSeed {
   };
   voice: { style: string; examples: string[] };
   openings: { premise: string; first: string }[];
+  // how she looks and dresses: the seed of a scenario has it
+  look?: { appearance: string; style: string; signature: string; home: string };
+}
+
+/** One way a chat with her can start, and what the mode has for it. */
+export interface IGfVariant {
+  /** null — the ordinary one */
+  scenarioId: string | null;
+  name: string | null;
+  emoji: string | null;
+  hasSeed: boolean;
+  isEnabled: boolean;
+  seededAt: string | null;
 }
 
 export interface IGfCharacter {
   characterId: string;
+  /** the scenario this seed is written from; null — the ordinary one */
+  scenarioId: string | null;
   card: string;
   isEnabled: boolean;
   seed: IGfSeed | null;

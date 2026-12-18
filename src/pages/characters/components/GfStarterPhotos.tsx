@@ -27,15 +27,18 @@ const describe = (p: IGfImage) =>
  */
 export function GfStarterPhotos({
   characterId,
+  scenarioId = null,
   hasSeed,
 }: {
   characterId: string | null;
+  // which of her seeds: a scenario, or the ordinary one
+  scenarioId?: string | null;
   hasSeed: boolean;
 }) {
-  const photos = useGfStarter(characterId);
-  const make = useMakeGfStarter(characterId);
-  const { remove, remake } = useGfStarterPhoto(characterId);
-  const [count, setCount] = useState(14);
+  const photos = useGfStarter(characterId, scenarioId);
+  const make = useMakeGfStarter(characterId, scenarioId);
+  const { remove, remake } = useGfStarterPhoto(characterId, scenarioId);
+  const [count, setCount] = useState(12);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const all = photos.data ?? [];

@@ -14,6 +14,7 @@ import type {
   IGfObservedBatch,
   IGfScene,
   IGfSeed,
+  IGfVariant,
 } from '@/common/types';
 
 const BASE = '/admin/gf';
@@ -23,8 +24,31 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-export async function getGfCharacter(characterId: string) {
-  const res = await apiFetch(`${BASE}/characters/${characterId}`);
+/** Which of her seeds a request is about: a scenario, or the ordinary one. */
+const of = (scenarioId?: string | null) =>
+  scenarioId ? `?scenarioId=${scenarioId}` : '';
+
+export async function getGfVariants(characterId: string) {
+  const res = await apiFetch(`${BASE}/characters/${characterId}/variants`);
+  if (!res.ok) {
+    throw await buildApiError(res, 'Unable to load the girlfriend mode data.');
+  }
+  return (await res.json()) as IGfVariant[];
+}
+
+export async function seedMissingGf() {
+  const res = await apiFetch(`${BASE}/seeds/missing`, { method: 'POST' });
+  if (!res.ok) throw await buildApiError(res, 'Unable to start.');
+  return (await res.json()) as { started: number };
+}
+
+export async function getGfCharacter(
+  characterId: string,
+  scenarioId?: string | null,
+) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}${of(scenarioId)}`,
+  );
   if (!res.ok) {
     throw await buildApiError(res, 'Unable to load the girlfriend mode data.');
   }
@@ -34,28 +58,37 @@ export async function getGfCharacter(characterId: string) {
 export async function updateGfCharacter(
   characterId: string,
   data: { card?: string; isEnabled?: boolean },
+  scenarioId?: string | null,
 ) {
-  const res = await apiFetch(`${BASE}/characters/${characterId}`, {
-    method: 'PUT',
-    ...json(data),
-  });
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}${of(scenarioId)}`,
+    { method: 'PUT', ...json(data) },
+  );
   if (!res.ok) throw await buildApiError(res, 'Unable to save.');
   return (await res.json()) as IGfCharacter;
 }
 
-export async function generateGfSeed(characterId: string) {
-  const res = await apiFetch(`${BASE}/characters/${characterId}/seed`, {
-    method: 'POST',
-  });
+export async function generateGfSeed(
+  characterId: string,
+  scenarioId?: string | null,
+) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}/seed${of(scenarioId)}`,
+    { method: 'POST' },
+  );
   if (!res.ok) throw await buildApiError(res, 'Unable to generate the seed.');
   return (await res.json()) as IGfCharacter;
 }
 
-export async function saveGfSeed(characterId: string, seed: IGfSeed) {
-  const res = await apiFetch(`${BASE}/characters/${characterId}/seed`, {
-    method: 'PUT',
-    ...json({ seed }),
-  });
+export async function saveGfSeed(
+  characterId: string,
+  seed: IGfSeed,
+  scenarioId?: string | null,
+) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}/seed${of(scenarioId)}`,
+    { method: 'PUT', ...json({ seed }) },
+  );
   if (!res.ok) throw await buildApiError(res, 'Unable to save the seed.');
   return (await res.json()) as IGfCharacter;
 }
@@ -146,15 +179,24 @@ export async function shiftGfTime(chatId: string, hours: number) {
   return (await res.json()) as { timeShiftSec: number };
 }
 
-export async function getGfStarter(characterId: string) {
-  const res = await apiFetch(`${BASE}/characters/${characterId}/photos`);
+export async function getGfStarter(
+  characterId: string,
+  scenarioId?: string | null,
+) {
+  const res = await apiFetch(
+    `${BASE}/characters/${characterId}/photos${of(scenarioId)}`,
+  );
   if (!res.ok) throw await buildApiError(res, 'Unable to load the photos.');
   return (await res.json()) as IGfImage[];
 }
 
-export async function makeGfStarter(characterId: string, count: number) {
+export async function makeGfStarter(
+  characterId: string,
+  count: number,
+  scenarioId?: string | null,
+) {
   const res = await apiFetch(
-    `${BASE}/characters/${characterId}/photos/starter`,
+    `${BASE}/characters/${characterId}/photos/starter${of(scenarioId)}`,
     { method: 'POST', ...json({ count }) },
   );
   if (!res.ok) throw await buildApiError(res, 'Unable to make the photos.');

@@ -16,18 +16,23 @@ import {
   getGfMessages,
   getGfScenes,
   getGfStarter,
+  getGfVariants,
   makeGfStarter,
   remakeGfStarter,
   removeGfStarter,
   runGfObserver,
   saveGfSeed,
+  seedMissingGf,
   setGfTester,
   shiftGfTime,
   updateGfCharacter,
 } from './gfApi';
 
 const gfKeys = {
-  character: (id: string) => ['gf', 'character', id] as const,
+  // one of her seeds: of a scenario, or the ordinary one
+  character: (id: string, scenarioId?: string | null) =>
+    ['gf', 'character', id, 'seed', scenarioId ?? 'ordinary'] as const,
+  variants: (id: string) => ['gf', 'character', id, 'variants'] as const,
   chats: (params: IGfChatsQuery) => ['gf', 'chats', params] as const,
   chat: (id: string) => ['gf', 'chat', id] as const,
   messages: (id: string) => ['gf', 'chat', id, 'messages'] as const,
@@ -35,13 +40,49 @@ const gfKeys = {
   memory: (id: string) => ['gf', 'chat', id, 'memory'] as const,
   scenes: (id: string) => ['gf', 'chat', id, 'scenes'] as const,
   photos: (id: string) => ['gf', 'chat', id, 'photos'] as const,
-  starter: (id: string) => ['gf', 'character', id, 'starter'] as const,
+  starter: (id: string, scenarioId?: string | null) =>
+    ['gf', 'character', id, 'starter', scenarioId ?? 'ordinary'] as const,
 };
 
-export function useGfCharacter(characterId: string | null) {
+/** Her scenarios and the ordinary one, each with what the mode has for it. */
+export function useGfVariants(characterId: string | null) {
   return useQuery({
-    queryKey: gfKeys.character(characterId ?? ''),
-    queryFn: () => getGfCharacter(characterId as string),
+    queryKey: gfKeys.variants(characterId ?? ''),
+    queryFn: () => getGfVariants(characterId as string),
+    enabled: Boolean(characterId),
+    // not every role may see it
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** Asks for the seed of every scenario that has none, of all characters. */
+export function useSeedMissingGf(characterId: string | null) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => seedMissingGf(),
+    onSuccess: ({ started }) => {
+      const text = started
+        ? `Writing ${started} seeds in the background. They appear here as they are done, turned off.`
+        : 'Nothing to write, or a run is already going.';
+
+      notifySuccess(text, text);
+      queryClient.invalidateQueries({
+        queryKey: gfKeys.variants(characterId ?? ''),
+      });
+    },
+    onError: (error) => notifyError(error, 'Unable to start.'),
+  });
+}
+
+export function useGfCharacter(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
+  return useQuery({
+    queryKey: gfKeys.character(characterId ?? '', scenarioId),
+    queryFn: () => getGfCharacter(characterId as string, scenarioId),
     enabled: Boolean(characterId),
     // not every role may see it
     retry: false,
@@ -61,36 +102,52 @@ function useGfCharacterMutation<T>(
   return useMutation({
     mutationFn: (input: T) => mutationFn(characterId as string, input),
     onSuccess: (row) => {
-      queryClient.setQueryData(gfKeys.character(row.characterId), row);
+      queryClient.setQueryData(
+        gfKeys.character(row.characterId, row.scenarioId),
+        row,
+      );
+      // the tabs show whether a seed is written and turned on
+      queryClient.invalidateQueries({
+        queryKey: gfKeys.variants(row.characterId),
+      });
       notifySuccess(done, done);
     },
     onError: (error) => notifyError(error, failed),
   });
 }
 
-export function useUpdateGfCharacter(characterId: string | null) {
+export function useUpdateGfCharacter(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
   return useGfCharacterMutation(
     characterId,
     (id, data: { card?: string; isEnabled?: boolean }) =>
-      updateGfCharacter(id, data),
+      updateGfCharacter(id, data, scenarioId),
     'Saved.',
     'Unable to save.',
   );
 }
 
-export function useGenerateGfSeed(characterId: string | null) {
+export function useGenerateGfSeed(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
   return useGfCharacterMutation(
     characterId,
-    (id, _input: void) => generateGfSeed(id),
+    (id, _input: void) => generateGfSeed(id, scenarioId),
     'Seed generated.',
     'Unable to generate the seed.',
   );
 }
 
-export function useSaveGfSeed(characterId: string | null) {
+export function useSaveGfSeed(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
   return useGfCharacterMutation(
     characterId,
-    (id, seed: IGfSeed) => saveGfSeed(id, seed),
+    (id, seed: IGfSeed) => saveGfSeed(id, seed, scenarioId),
     'Seed saved.',
     'Unable to save the seed.',
   );
@@ -207,10 +264,13 @@ export function useShiftGfTime(chatId: string | null) {
   });
 }
 
-export function useGfStarter(characterId: string | null) {
+export function useGfStarter(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
   return useQuery({
-    queryKey: gfKeys.starter(characterId ?? ''),
-    queryFn: () => getGfStarter(characterId as string),
+    queryKey: gfKeys.starter(characterId ?? '', scenarioId),
+    queryFn: () => getGfStarter(characterId as string, scenarioId),
     enabled: Boolean(characterId),
     retry: false,
     // the photos are made in the background: look again while some are
@@ -219,14 +279,18 @@ export function useGfStarter(characterId: string | null) {
   });
 }
 
-export function useMakeGfStarter(characterId: string | null) {
+export function useMakeGfStarter(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (count: number) => makeGfStarter(characterId as string, count),
+    mutationFn: (count: number) =>
+      makeGfStarter(characterId as string, count, scenarioId),
     onSuccess: (result) => {
       queryClient.invalidateQueries({
-        queryKey: gfKeys.starter(characterId ?? ''),
+        queryKey: gfKeys.starter(characterId ?? '', scenarioId),
       });
 
       const text = `${result.asked} photos are being made.`;
@@ -238,11 +302,14 @@ export function useMakeGfStarter(characterId: string | null) {
 }
 
 /** Deletes a photo of the starter set, or makes it again. */
-export function useGfStarterPhoto(characterId: string | null) {
+export function useGfStarterPhoto(
+  characterId: string | null,
+  scenarioId: string | null = null,
+) {
   const queryClient = useQueryClient();
   const refresh = () =>
     queryClient.invalidateQueries({
-      queryKey: gfKeys.starter(characterId ?? ''),
+      queryKey: gfKeys.starter(characterId ?? '', scenarioId),
     });
 
   const remove = useMutation({
