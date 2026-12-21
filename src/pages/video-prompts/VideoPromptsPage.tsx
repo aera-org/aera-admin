@@ -92,6 +92,7 @@ function VideoPromptFlags({ item }: { item: IVideoPrompt }) {
   return (
     <div className={s.flags}>
       {!item.isActive ? <Badge tone="warning">Inactive</Badge> : null}
+      {item.isTop ? <Badge tone="accent">Top</Badge> : null}
       {item.withMan ? <Badge outline>With man</Badge> : null}
       {item.isFirstFrame ? <Badge outline>First frame</Badge> : null}
       {item.isAnal ? <Badge outline>Anal</Badge> : null}

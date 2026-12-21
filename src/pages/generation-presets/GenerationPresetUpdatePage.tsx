@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import {
+  OUTFIT_EXAMPLE_POSES,
+  type OutfitExamplePose,
   useDeleteGenerationPreset,
+  useGenerateOutfitExample,
   useGenerateSceneExample,
   useGenerationPresetDetails,
   useUpdateGenerationPreset,
@@ -50,6 +53,7 @@ export function GenerationPresetUpdatePage({
   const updateMutation = useUpdateGenerationPreset(config.kind);
   const deleteMutation = useDeleteGenerationPreset(config.kind);
   const generateMutation = useGenerateSceneExample();
+  const generateOutfitMutation = useGenerateOutfitExample();
 
   const [draft, setDraft] = useState<{
     id: string;
@@ -107,10 +111,16 @@ export function GenerationPresetUpdatePage({
     await generateMutation.mutateAsync(data.id);
   };
 
+  const handleGenerateOutfit = async (pose: OutfitExamplePose) => {
+    if (!data || isDirty) return;
+    await generateOutfitMutation.mutateAsync({ id: data.id, pose });
+  };
+
   const isBusy =
     updateMutation.isPending ||
     deleteMutation.isPending ||
-    generateMutation.isPending;
+    generateMutation.isPending ||
+    generateOutfitMutation.isPending;
 
   return (
     <AppShell>
@@ -135,6 +145,27 @@ export function GenerationPresetUpdatePage({
                 {data.example ? 'Regenerate example' : 'Generate example'}
               </Button>
             ) : null}
+            {config.kind === 'outfits' && data
+              ? OUTFIT_EXAMPLE_POSES.map((pose) => (
+                  <Button
+                    key={pose.value}
+                    variant="secondary"
+                    onClick={() => handleGenerateOutfit(pose.value)}
+                    loading={
+                      generateOutfitMutation.isPending &&
+                      generateOutfitMutation.variables?.pose === pose.value
+                    }
+                    disabled={isBusy || isDirty}
+                    title={
+                      isDirty
+                        ? 'Save changes first: the example is made from the saved prompt.'
+                        : `Generates a 3:4 image of the outfit in the "${pose.label}" pose and sets it as the example.`
+                    }
+                  >
+                    {pose.label}
+                  </Button>
+                ))
+              : null}
             <Button variant="secondary" onClick={() => navigate(config.path)}>
               Back to {config.kind}
             </Button>

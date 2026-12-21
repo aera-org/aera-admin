@@ -141,6 +141,13 @@ export function VideoPromptForm({
         <Field label="Flags">
           <div className={s.flags}>
             <Checkbox
+              id="video-prompt-is-top"
+              checked={values.isTop}
+              onChange={(event) => onChange('isTop', event.target.checked)}
+              label="Top"
+              disabled={disabled}
+            />
+            <Checkbox
               id="video-prompt-with-man"
               checked={values.withMan}
               onChange={(event) => onChange('withMan', event.target.checked)}

@@ -31,6 +31,8 @@ export interface IGenerationPreset<T extends string = string> {
   id: string;
   name: string;
   isActive: boolean;
+  /** one of the best: first in the web catalog */
+  isTop: boolean;
   nsfw: boolean;
   /** short, for users */
   description: string | null;
@@ -54,6 +56,7 @@ export interface GenerationPresetCreateDto<T extends string = string> {
   prompt: string;
   types: T[];
   isActive: boolean;
+  isTop: boolean;
   nsfw: boolean;
   description: string | null;
   tags: string[];

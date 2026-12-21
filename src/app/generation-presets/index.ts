@@ -2,12 +2,15 @@ export type {
   GenerationPresetKind,
   GenerationPresetsListParams,
   GenerationPresetTypeByKind,
+  OutfitExamplePose,
 } from './generationPresetsApi';
-export type { MissingSceneExamplesRun } from './queries';
+export { OUTFIT_EXAMPLE_POSES } from './generationPresetsApi';
+export type { MissingExamplesRun } from './queries';
 export {
   useCreateGenerationPreset,
   useDeleteGenerationPreset,
-  useGenerateMissingSceneExamples,
+  useGenerateMissingExamples,
+  useGenerateOutfitExample,
   useGenerateSceneExample,
   useGenerationPresetDetails,
   useGenerationPresets,

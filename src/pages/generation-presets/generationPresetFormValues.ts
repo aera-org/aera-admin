@@ -9,6 +9,7 @@ export type GenerationPresetFormValues = {
   prompt: string;
   types: string[];
   isActive: boolean;
+  isTop: boolean;
   example: IFile | null;
   nsfw: boolean;
   description: string;
@@ -33,6 +34,7 @@ export function getEmptyGenerationPresetFormValues(): GenerationPresetFormValues
     prompt: '',
     types: [],
     isActive: true,
+    isTop: false,
     example: null,
     nsfw: false,
     description: '',
@@ -48,6 +50,7 @@ export function toGenerationPresetFormValues(
     prompt: data.prompt ?? '',
     types: data.types ?? [],
     isActive: data.isActive,
+    isTop: data.isTop ?? false,
     example: data.example ?? null,
     nsfw: data.nsfw ?? false,
     description: data.description ?? '',
@@ -100,6 +103,7 @@ export function toGenerationPresetPayload<T extends string>(
     prompt: values.prompt.trim(),
     types: values.types as T[],
     isActive: values.isActive,
+    isTop: values.isTop,
     nsfw: values.nsfw,
     description: values.description.trim() || null,
     tags: parseTags(values.tags),

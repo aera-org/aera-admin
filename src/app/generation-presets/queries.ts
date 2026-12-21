@@ -5,18 +5,21 @@ import { notifyError, notifySuccess } from '@/app/toast';
 import type {
   GenerationPresetCreateDto,
   GenerationPresetUpdateDto,
-  IScene,
+  IGenerationPreset,
 } from '@/common/types';
 
 import {
   createGenerationPreset,
   deleteGenerationPreset,
+  generateOutfitExample,
   generateSceneExample,
   type GenerationPresetKind,
   type GenerationPresetsListParams,
   type GenerationPresetTypeByKind,
   getGenerationPresetDetails,
   getGenerationPresets,
+  OUTFIT_EXAMPLE_POSES,
+  type OutfitExamplePose,
   updateGenerationPreset,
 } from './generationPresetsApi';
 
@@ -135,22 +138,38 @@ export function useGenerateSceneExample() {
   });
 }
 
+export function useGenerateOutfitExample() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, pose }: { id: string; pose: OutfitExamplePose }) =>
+      generateOutfitExample(id, pose),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: keys.all('outfits') });
+      notifySuccess('Example generated.', 'Example generated.');
+    },
+    onError: (error) => {
+      notifyError(error, 'Unable to generate the example.');
+    },
+  });
+}
+
 const MISSING_PAGE_SIZE = 200;
 const MAX_FAILURES_IN_A_ROW = 3;
 
-export type MissingSceneExamplesRun = {
+export type MissingExamplesRun = {
   phase: 'searching' | 'running' | 'done' | 'stopped' | 'error';
-  /** scenes without an example when the run started */
+  /** presets without an example when the run started */
   total: number;
   /** tried so far, the failed ones too */
   processed: number;
   failed: number;
-  /** name of the scene in progress */
+  /** name of the preset in progress */
   current: string | null;
   lastError: string | null;
 };
 
-const INITIAL_RUN: MissingSceneExamplesRun = {
+const INITIAL_RUN: MissingExamplesRun = {
   phase: 'searching',
   total: 0,
   processed: 0,
@@ -164,16 +183,19 @@ function toMessage(error: unknown, fallback: string) {
 }
 
 // the list has no "without example" filter: page through it
-async function findScenesWithoutExample(isCancelled: () => boolean) {
-  const missing: IScene[] = [];
+async function findWithoutExample(
+  kind: GenerationPresetKind,
+  isCancelled: () => boolean,
+) {
+  const missing: IGenerationPreset[] = [];
   let skip = 0;
 
   while (!isCancelled()) {
-    const page = await getGenerationPresets('scenes', {
+    const page = await getGenerationPresets(kind, {
       skip,
       take: MISSING_PAGE_SIZE,
     });
-    missing.push(...page.data.filter((scene) => !scene.example));
+    missing.push(...page.data.filter((preset) => !preset.example));
     skip += page.data.length;
     if (page.data.length === 0 || skip >= page.total) break;
   }
@@ -181,14 +203,27 @@ async function findScenesWithoutExample(isCancelled: () => boolean) {
   return missing;
 }
 
+// an outfit has three poses: a random one, so the catalog is not all the same
+function generateExample(kind: GenerationPresetKind, id: string) {
+  if (kind === 'scenes') return generateSceneExample(id);
+
+  const poses = OUTFIT_EXAMPLE_POSES;
+  const pose = poses[Math.floor(Math.random() * poses.length)].value;
+
+  return generateOutfitExample(id, pose);
+}
+
 /**
- * While `enabled`: finds the scenes without an example and generates them one
+ * While `enabled`: finds the presets without an example and generates them one
  * by one. Nothing is stored: each example is saved by its own request, so an
  * interrupted run (stop, close, reload) is continued by simply starting again.
  */
-export function useGenerateMissingSceneExamples(enabled: boolean) {
+export function useGenerateMissingExamples(
+  kind: GenerationPresetKind,
+  enabled: boolean,
+) {
   const queryClient = useQueryClient();
-  const [run, setRun] = useState<MissingSceneExamplesRun>(INITIAL_RUN);
+  const [run, setRun] = useState<MissingExamplesRun>(INITIAL_RUN);
   const [isStopping, setIsStopping] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const stopRequestedRef = useRef(false);
@@ -206,17 +241,17 @@ export function useGenerateMissingSceneExamples(enabled: boolean) {
       setIsStopping(false);
       setRun(INITIAL_RUN);
 
-      let missing: IScene[];
+      let missing: IGenerationPreset[];
       try {
-        // reopened right after a close: let that scene get its example first
+        // reopened right after a close: let that one get its example first
         await inFlightRef.current;
-        missing = await findScenesWithoutExample(() => cancelled);
+        missing = await findWithoutExample(kind, () => cancelled);
       } catch (error) {
         if (!cancelled) {
           setRun({
             ...INITIAL_RUN,
             phase: 'error',
-            lastError: toMessage(error, 'Unable to load scenes.'),
+            lastError: toMessage(error, `Unable to load ${kind}.`),
           });
         }
         return;
@@ -228,9 +263,9 @@ export function useGenerateMissingSceneExamples(enabled: boolean) {
       let failed = 0;
       let failuresInARow = 0;
       let lastError: string | null = null;
-      let phase: MissingSceneExamplesRun['phase'] = 'done';
+      let phase: MissingExamplesRun['phase'] = 'done';
 
-      for (const scene of missing) {
+      for (const preset of missing) {
         if (stopRequestedRef.current) {
           phase = 'stopped';
           break;
@@ -241,17 +276,17 @@ export function useGenerateMissingSceneExamples(enabled: boolean) {
           total,
           processed,
           failed,
-          current: scene.name,
+          current: preset.name,
           lastError,
         });
 
         try {
-          const request = generateSceneExample(scene.id);
+          const request = generateExample(kind, preset.id);
           inFlightRef.current = request.catch(() => undefined);
           await request;
           failuresInARow = 0;
           // the gallery behind picks up the new example
-          queryClient.invalidateQueries({ queryKey: keys.all('scenes') });
+          queryClient.invalidateQueries({ queryKey: keys.all(kind) });
         } catch (error) {
           failed += 1;
           failuresInARow += 1;
@@ -275,17 +310,17 @@ export function useGenerateMissingSceneExamples(enabled: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [attempt, enabled, queryClient]);
+  }, [attempt, enabled, kind, queryClient]);
 
   return {
     run,
     isStopping,
-    /** stops after the scene in progress */
+    /** stops after the one in progress */
     stop: () => {
       stopRequestedRef.current = true;
       setIsStopping(true);
     },
-    /** searches again: only the scenes still without an example are left */
+    /** searches again: only the ones still without an example are left */
     restart: () => setAttempt((value) => value + 1),
   };
 }

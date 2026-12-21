@@ -12,6 +12,7 @@ export type VideoPromptFormValues = {
   pose: Pose | '';
   strength: string;
   isActive: boolean;
+  isTop: boolean;
   withMan: boolean;
   isFirstFrame: boolean;
   isAnal: boolean;
@@ -40,6 +41,7 @@ export function getEmptyVideoPromptFormValues(): VideoPromptFormValues {
     pose: '',
     strength: '',
     isActive: true,
+    isTop: false,
     withMan: false,
     isFirstFrame: false,
     isAnal: false,
@@ -61,6 +63,7 @@ export function toVideoPromptFormValues(
     pose: data.pose ?? '',
     strength: data.strength == null ? '' : String(data.strength),
     isActive: data.isActive,
+    isTop: data.isTop ?? false,
     withMan: data.withMan,
     isFirstFrame: data.isFirstFrame,
     isAnal: data.isAnal,
@@ -135,6 +138,7 @@ export function toVideoPromptPayload(
     pose: values.pose || null,
     strength: parseStrength(values.strength) ?? null,
     isActive: values.isActive,
+    isTop: values.isTop,
     withMan: values.withMan,
     isFirstFrame: values.isFirstFrame,
     isAnal: values.isAnal,

@@ -94,6 +94,7 @@ export function PoseUpdatePage() {
       note: data.note ?? '',
       isAnal: data.isAnal,
       isActive: data.isActive ?? true,
+      isTop: data.isTop ?? false,
       strength: data.strength == null ? '' : String(data.strength),
       stages: data.stages ?? [],
       pose: data.pose,

@@ -118,3 +118,28 @@ export async function generateSceneExample(id: string) {
   }
   return (await res.json()) as IScene;
 }
+
+/** Pose of the model on the example of an outfit. */
+export const OUTFIT_EXAMPLE_POSES = [
+  { value: 'front', label: 'Front' },
+  { value: 'back', label: 'Back' },
+  { value: 'kneel', label: 'Kneel' },
+] as const;
+
+export type OutfitExamplePose = (typeof OUTFIT_EXAMPLE_POSES)[number]['value'];
+
+/** 3:4 image of the outfit in the pose; replaces the example. Takes a while. */
+export async function generateOutfitExample(
+  id: string,
+  pose: OutfitExamplePose,
+) {
+  const res = await apiFetch(`/admin/outfits/${id}/generate-example`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ pose }),
+  });
+  if (!res.ok) {
+    throw await buildApiError(res, 'Unable to generate the example.');
+  }
+  return (await res.json()) as IOutfit;
+}

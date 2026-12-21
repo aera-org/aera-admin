@@ -16,6 +16,8 @@ export interface IVideoPrompt {
   idx: number | null;
   name: string;
   isActive: boolean;
+  /** one of the best: first in the web catalog */
+  isTop: boolean;
   withMan: boolean;
   isFirstFrame: boolean;
   strength: number | null;
@@ -37,6 +39,7 @@ export interface VideoPromptCreateDto {
   pose?: Pose | null;
   isAnal?: boolean;
   isActive?: boolean;
+  isTop?: boolean;
   strength?: number | null;
   /** null removes the example on update */
   exampleId?: string | null;

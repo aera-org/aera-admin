@@ -109,6 +109,7 @@ function PresetFlags({ item }: { item: IGenerationPreset }) {
   return (
     <div className={s.flags}>
       {!item.isActive ? <Badge tone="warning">Inactive</Badge> : null}
+      {item.isTop ? <Badge tone="accent">Top</Badge> : null}
       {item.nsfw ? <Badge tone="danger">NSFW</Badge> : null}
       {/* hidden on the web without an example */}
       {!item.example ? <Badge tone="warning">No example</Badge> : null}
@@ -302,7 +303,7 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
             <Typography variant="h2">{config.title}</Typography>
           </div>
           <div className={s.headerActions}>
-            {config.canGenerateExample ? (
+            {config.canGenerateMissing ? (
               <Button
                 variant="secondary"
                 onClick={() => setIsGenerateMissingOpen(true)}
@@ -518,8 +519,9 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
         ) : null}
       </Container>
 
-      {config.canGenerateExample ? (
+      {config.canGenerateMissing ? (
         <GenerateMissingExamplesModal
+          kind={config.kind}
           open={isGenerateMissingOpen}
           onClose={() => setIsGenerateMissingOpen(false)}
         />

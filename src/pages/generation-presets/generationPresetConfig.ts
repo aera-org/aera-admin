@@ -15,6 +15,8 @@ export type GenerationPresetConfig = {
   promptPlaceholder: string;
   /** scenes: the example can be generated from the "scene" prompt */
   canGenerateExample: boolean;
+  /** "Generate missing" on the list; an outfit gets a random pose */
+  canGenerateMissing: boolean;
 };
 
 const SCENE_TYPE_LABELS: Record<SceneType, string> = {
@@ -54,6 +56,7 @@ export const SCENE_CONFIG: GenerationPresetConfig = {
   promptPlaceholder:
     'sunny tropical beach, white sand, turquoise water, palm trees',
   canGenerateExample: true,
+  canGenerateMissing: true,
 };
 
 export const OUTFIT_CONFIG: GenerationPresetConfig = {
@@ -67,6 +70,7 @@ export const OUTFIT_CONFIG: GenerationPresetConfig = {
   promptHint: 'Clothes of the character in the video prompt.',
   promptPlaceholder: 'black lace lingerie set, sheer stockings',
   canGenerateExample: false,
+  canGenerateMissing: true,
 };
 
 export function getTypeOptions(config: GenerationPresetConfig) {

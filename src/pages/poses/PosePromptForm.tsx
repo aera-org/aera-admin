@@ -41,6 +41,7 @@ export type PosePromptFormValues = {
   note: string;
   isAnal: boolean;
   isActive: boolean;
+  isTop: boolean;
   strength: string;
   stages: RoleplayStage[];
   pose: Pose | '';
@@ -62,6 +63,7 @@ export function getEmptyPosePromptFormValues(): PosePromptFormValues {
     note: '',
     isAnal: false,
     isActive: true,
+    isTop: false,
     strength: '',
     stages: [],
     pose: '',
@@ -126,6 +128,7 @@ export function toPosePromptPayload(
     note: values.note.trim() || undefined,
     isAnal: values.isAnal,
     isActive: values.isActive,
+    isTop: values.isTop,
     strength: parseStrength(values.strength),
     stages: values.stages,
     pose: values.pose as CreatePosePromptDto['pose'],
@@ -205,13 +208,20 @@ export function PosePromptForm({
           />
         </Field>
 
-        <Field label="Anal" error={errors.isAnal}>
+        <Field label="Flags" error={errors.isAnal}>
           <Stack gap="12px">
             <Checkbox
               id="pose-is-anal"
               checked={values.isAnal}
               onChange={(event) => onChange('isAnal', event.target.checked)}
               label="Anal"
+              disabled={disabled}
+            />
+            <Checkbox
+              id="pose-is-top"
+              checked={values.isTop}
+              onChange={(event) => onChange('isTop', event.target.checked)}
+              label="Top"
               disabled={disabled}
             />
           </Stack>

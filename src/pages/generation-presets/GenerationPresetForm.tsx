@@ -80,6 +80,13 @@ export function GenerationPresetForm({
                 disabled={disabled}
               />
               <Checkbox
+                id={id('top')}
+                checked={values.isTop}
+                onChange={(event) => onChange('isTop', event.target.checked)}
+                label="Top"
+                disabled={disabled}
+              />
+              <Checkbox
                 id={id('nsfw')}
                 checked={values.nsfw}
                 onChange={(event) => onChange('nsfw', event.target.checked)}

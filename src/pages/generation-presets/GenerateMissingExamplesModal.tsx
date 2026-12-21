@@ -1,20 +1,28 @@
-import { useGenerateMissingSceneExamples } from '@/app/generation-presets';
+import {
+  type GenerationPresetKind,
+  useGenerateMissingExamples,
+} from '@/app/generation-presets';
 import { Alert, Button, Modal, Progress, Typography } from '@/atoms';
 
 import s from './GenerateMissingExamplesModal.module.scss';
 
 type GenerateMissingExamplesModalProps = {
+  /** "scenes" or "outfits": also the word in the texts */
+  kind: GenerationPresetKind;
   open: boolean;
   onClose: () => void;
 };
 
-/** Scenes only: outfits have no example generation. */
+/** An outfit gets a random pose: front, back or kneel. */
 export function GenerateMissingExamplesModal({
+  kind,
   open,
   onClose,
 }: GenerateMissingExamplesModalProps) {
-  const { run, isStopping, stop, restart } =
-    useGenerateMissingSceneExamples(open);
+  const { run, isStopping, stop, restart } = useGenerateMissingExamples(
+    kind,
+    open,
+  );
   const { phase, total, processed, failed, current, lastError } = run;
 
   const generated = processed - failed;
@@ -26,7 +34,7 @@ export function GenerateMissingExamplesModal({
 
   const status =
     phase === 'searching'
-      ? 'Looking for scenes without an example...'
+      ? `Looking for ${kind} without an example...`
       : phase === 'running'
         ? isStopping
           ? `Stopping after "${current}"...`
@@ -35,7 +43,7 @@ export function GenerateMissingExamplesModal({
           ? `Stopped. ${generated} generated.`
           : phase === 'done'
             ? total === 0
-              ? 'All scenes have an example.'
+              ? `All ${kind} have an example.`
               : `Done. ${generated} generated.`
             : null;
 
@@ -67,7 +75,7 @@ export function GenerateMissingExamplesModal({
       <div className={s.body}>
         {phase === 'error' ? (
           <Alert
-            title="Unable to load scenes"
+            title={`Unable to load ${kind}`}
             description={lastError ?? 'Please try again.'}
             tone="warning"
           />

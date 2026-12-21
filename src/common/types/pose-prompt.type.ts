@@ -49,6 +49,8 @@ export interface IPosePromptDetails extends IPosePrompt {
   note?: string;
   isAnal: boolean;
   isActive: boolean;
+  /** one of the best: first in the web catalog */
+  isTop: boolean;
   strength: number | null;
   stages: RoleplayStage[];
   angle: PhotoAngle;
@@ -66,6 +68,7 @@ export type CreatePosePromptDto = {
   note?: string;
   isAnal: boolean;
   isActive: boolean;
+  isTop?: boolean;
   strength: number | null;
   stages: RoleplayStage[];
   angle: PhotoAngle;
@@ -81,6 +84,7 @@ export type UpdatePosePromptDto = {
   note?: string;
   isAnal: boolean;
   isActive: boolean;
+  isTop?: boolean;
   strength: number | null;
   stages: RoleplayStage[];
   angle: PhotoAngle;
