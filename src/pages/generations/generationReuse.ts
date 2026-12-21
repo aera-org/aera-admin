@@ -1,4 +1,8 @@
-import type { RoleplayStage, UserRequest } from '@/common/types';
+import type {
+  RoleplayStage,
+  UserRequest,
+  VideoAspectRatio,
+} from '@/common/types';
 import type { GenerationRequestMode } from '@/common/utils';
 
 export type GenerateImagePrefillState = {
@@ -16,4 +20,5 @@ export type GenerateImagePrefillState = {
   posePromptId?: string;
   posePromptName?: string;
   requestMode?: GenerationRequestMode;
+  aspectRatio?: VideoAspectRatio;
 };

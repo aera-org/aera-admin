@@ -8,6 +8,7 @@ import {
 import type { IFile } from './file.type.ts';
 import type { ILora } from './lora.type.ts';
 import type { IScenario, RoleplayStage } from './scenario.type.ts';
+import type { VideoAspectRatio } from './video-generation.types.ts';
 
 export enum ImgGenerationStatus {
   Generating = 'generating',
@@ -30,6 +31,7 @@ export interface ImgGenerationRequest {
   stage: RoleplayStage;
   userRequest?: UserRequest;
   posePromptId?: string;
+  aspectRatio?: VideoAspectRatio;
 }
 
 export interface IImgGeneration {
@@ -44,6 +46,7 @@ export interface IImgGeneration {
   status: ImgGenerationStatus;
   file?: IFile;
   posePrompt?: IPosePrompt;
+  aspectRatio?: VideoAspectRatio;
   createdAt: string;
   updatedAt: string;
 }

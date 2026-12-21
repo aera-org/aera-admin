@@ -19,6 +19,7 @@ import {
   Stack,
   Typography,
 } from '@/atoms';
+import { formatImageAspectRatio } from '@/common/consts';
 import {
   type IImgGenerationDetails,
   ImgGenerationStatus,
@@ -137,6 +138,7 @@ export function GenerationDetailsPage() {
       posePromptId: data.posePrompt?.id ?? data.posePromptId,
       posePromptName: data.posePrompt?.name,
       requestMode,
+      aspectRatio: data.aspectRatio,
     };
 
     navigate('/generations/new', { state: { prefill } });
@@ -367,6 +369,14 @@ export function GenerationDetailsPage() {
                   </Typography>
                   <Typography variant="body">
                     {formatStage(data.stage)}
+                  </Typography>
+                </div>
+                <div>
+                  <Typography variant="meta" tone="muted">
+                    Format
+                  </Typography>
+                  <Typography variant="body">
+                    {formatImageAspectRatio(data.aspectRatio)}
                   </Typography>
                 </div>
                 <div>

@@ -27,12 +27,14 @@ import {
   Textarea,
   Typography,
 } from '@/atoms';
+import { IMAGE_ASPECT_RATIO_OPTIONS } from '@/common/consts';
 import {
   type IImgGenerationDetails,
   type ImgGenerationRequest,
   ImgGenerationStatus,
   RoleplayStage,
   STAGES_IN_ORDER,
+  VideoAspectRatio,
 } from '@/common/types';
 import {
   formatCharacterSelectLabel,
@@ -94,6 +96,7 @@ type GenerationFormValues = {
   secondLoraId: string;
   userRequest: GenerationUserRequestDraft;
   posePromptId: string;
+  aspectRatio: VideoAspectRatio;
 };
 
 type BatchItemState = 'queued' | 'submitting' | 'created' | 'failed';
@@ -163,6 +166,7 @@ function buildInitialValues(
     secondLoraId: prefill?.secondLoraId ?? '',
     userRequest: buildUserRequestDraft(prefill?.userRequest, stage, requestMode),
     posePromptId: prefill?.posePromptId ?? '',
+    aspectRatio: prefill?.aspectRatio ?? VideoAspectRatio.Square,
   };
 }
 
@@ -175,6 +179,7 @@ function buildGenerationRequest(
     stage: values.stage as RoleplayStage,
     mainLoraId: values.mainLoraId || undefined,
     secondLoraId: values.secondLoraId || undefined,
+    aspectRatio: values.aspectRatio,
   };
 
   if (requiresPosePrompt(values.stage, values.requestMode)) {
@@ -999,6 +1004,22 @@ export function GenerateImagePage() {
                 fullWidth
                 disabled={isSubmitting}
                 invalid={Boolean(errors.stage)}
+              />
+            </Field>
+            <Field label="Format" labelFor="generation-format">
+              <Select
+                id="generation-format"
+                size="sm"
+                options={IMAGE_ASPECT_RATIO_OPTIONS}
+                value={values.aspectRatio}
+                onChange={(value) =>
+                  setValues((prev) => ({
+                    ...prev,
+                    aspectRatio: value as VideoAspectRatio,
+                  }))
+                }
+                fullWidth
+                disabled={isSubmitting}
               />
             </Field>
             <Field label="Batch" labelFor="generation-batch">
