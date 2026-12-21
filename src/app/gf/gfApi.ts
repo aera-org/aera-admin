@@ -39,7 +39,9 @@ export async function getGfVariants(characterId: string) {
 export async function seedMissingGf() {
   const res = await apiFetch(`${BASE}/seeds/missing`, { method: 'POST' });
   if (!res.ok) throw await buildApiError(res, 'Unable to start.');
-  return (await res.json()) as { started: number };
+  // lingerie — older seeds that get her lingerie filled in (absent on an
+  // older backend)
+  return (await res.json()) as { started: number; lingerie?: number };
 }
 
 export async function getGfCharacter(

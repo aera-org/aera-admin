@@ -56,15 +56,26 @@ export function useGfVariants(characterId: string | null) {
   });
 }
 
-/** Asks for the seed of every scenario that has none, of all characters. */
+/**
+ * Asks for the seed of every scenario that has none, of all characters, and
+ * for her lingerie in the seeds written before that field.
+ */
 export function useSeedMissingGf(characterId: string | null) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: () => seedMissingGf(),
-    onSuccess: ({ started }) => {
-      const text = started
-        ? `Writing ${started} seeds in the background. They appear here as they are done, turned off.`
+    onSuccess: ({ started, lingerie = 0 }) => {
+      const parts = [
+        started
+          ? `Writing ${started} seeds in the background. They appear here as they are done, turned off.`
+          : '',
+        lingerie
+          ? `Adding her lingerie to ${lingerie} seeds written earlier: one line of the look, the rest is not touched.`
+          : '',
+      ].filter(Boolean);
+      const text = parts.length
+        ? parts.join(' ')
         : 'Nothing to write, or a run is already going.';
 
       notifySuccess(text, text);

@@ -12,8 +12,15 @@ export interface IGfSeed {
   };
   voice: { style: string; examples: string[] };
   openings: { premise: string; first: string }[];
-  // how she looks and dresses: the seed of a scenario has it
-  look?: { appearance: string; style: string; signature: string; home: string };
+  // how she looks and dresses: the seed of a scenario has it; lingerie — what
+  // she is down to on a lingerie photo (seeds written before it have none)
+  look?: {
+    appearance: string;
+    style: string;
+    signature: string;
+    home: string;
+    lingerie?: string;
+  };
 }
 
 /** One way a chat with her can start, and what the mode has for it. */
