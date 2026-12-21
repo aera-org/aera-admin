@@ -57,6 +57,8 @@ export interface IPosePromptDetails extends IPosePrompt {
   videoPrompt?: string;
   referenceImg?: IFile | null;
   referenceDepthImg?: IFile | null;
+  /** shown to web users when choosing a pose */
+  example?: IFile | null;
 }
 
 export type CreatePosePromptDto = {
@@ -70,6 +72,8 @@ export type CreatePosePromptDto = {
   pose: Pose;
   prompt: string;
   videoPrompt?: string;
+  /** null removes the example, left out keeps it */
+  exampleId?: string | null;
 };
 
 export type UpdatePosePromptDto = {
@@ -83,4 +87,6 @@ export type UpdatePosePromptDto = {
   pose: Pose;
   prompt: string;
   videoPrompt?: string;
+  /** null removes the example, left out keeps it */
+  exampleId?: string | null;
 };

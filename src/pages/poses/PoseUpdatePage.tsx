@@ -29,6 +29,7 @@ import {
   getEmptyPosePromptFormValues,
   getPosePromptFormErrors,
   PosePromptForm,
+  type PosePromptFormValue,
   type PosePromptFormValues,
   toPosePromptPayload,
 } from './PosePromptForm';
@@ -99,6 +100,7 @@ export function PoseUpdatePage() {
       angle: data.angle,
       prompt: data.prompt ?? '',
       videoPrompt: data.videoPrompt ?? '',
+      example: data.example ?? null,
     };
   }, [data, draft]);
 
@@ -113,7 +115,7 @@ export function PoseUpdatePage() {
 
   const handleChange = (
     field: keyof PosePromptFormValues | RoleplayStage,
-    value: string | boolean,
+    value: PosePromptFormValue,
   ) => {
     if (!data) return;
 

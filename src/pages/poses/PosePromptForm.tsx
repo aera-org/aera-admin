@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { notifyError } from '@/app/toast';
 import {
   Checkbox,
   Field,
@@ -12,12 +13,17 @@ import {
 } from '@/atoms';
 import {
   type CreatePosePromptDto,
+  FileDir,
+  type IFile,
   PhotoAngle,
   Pose,
   RoleplayStage,
   STAGES_IN_ORDER,
 } from '@/common/types';
 import { photoAngleOptions, poseOptions } from '@/common/utils';
+import { FileUpload } from '@/components/molecules';
+
+const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
 
 const STAGE_LABELS: Record<RoleplayStage, string> = {
   [RoleplayStage.Acquaintance]: 'Acquaintance',
@@ -41,7 +47,10 @@ export type PosePromptFormValues = {
   angle: PhotoAngle | '';
   prompt: string;
   videoPrompt: string;
+  example: IFile | null;
 };
+
+export type PosePromptFormValue = string | boolean | IFile | null;
 
 export type PosePromptFormErrors = Partial<
   Record<keyof PosePromptFormValues, string>
@@ -59,6 +68,7 @@ export function getEmptyPosePromptFormValues(): PosePromptFormValues {
     angle: '',
     prompt: '',
     videoPrompt: '',
+    example: null,
   };
 }
 
@@ -122,6 +132,7 @@ export function toPosePromptPayload(
     angle: values.angle as CreatePosePromptDto['angle'],
     prompt: values.prompt.trim(),
     videoPrompt: values.videoPrompt.trim() || undefined,
+    exampleId: values.example?.id ?? null,
   };
 }
 
@@ -132,7 +143,7 @@ type PosePromptFormProps = {
   beforePrompt?: ReactNode;
   onChange: (
     field: keyof PosePromptFormValues | RoleplayStage,
-    value: string | boolean,
+    value: PosePromptFormValue,
   ) => void;
 };
 
@@ -298,6 +309,23 @@ export function PosePromptForm({
           autoCorrect="off"
           autoCapitalize="off"
           fullWidth
+        />
+      </Field>
+
+      <Field
+        label="Example"
+        hint="Shown to web users when choosing a pose. Without it the pose is hidden on the web."
+      >
+        <FileUpload
+          label="Image"
+          folder={FileDir.Public}
+          accept={IMAGE_ACCEPT}
+          value={values.example}
+          onChange={(file) => onChange('example', file)}
+          onError={(message) =>
+            notifyError(new Error(message), 'Unable to upload the example.')
+          }
+          disabled={disabled}
         />
       </Field>
     </>

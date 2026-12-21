@@ -12,6 +12,7 @@ import {
   getEmptyPosePromptFormValues,
   getPosePromptFormErrors,
   PosePromptForm,
+  type PosePromptFormValue,
   type PosePromptFormValues,
   toPosePromptPayload,
 } from './PosePromptForm';
@@ -35,7 +36,7 @@ export function PoseCreatePage() {
 
   const handleChange = (
     field: keyof PosePromptFormValues | RoleplayStage,
-    value: string | boolean,
+    value: PosePromptFormValue,
   ) => {
     setValues((previous) => {
       if (Object.values(RoleplayStage).includes(field as RoleplayStage)) {
