@@ -27,6 +27,8 @@ export interface IVoice {
   type: VoiceType[];
   /** offered first on the web; spoken by characters without a voice */
   isDefault: boolean;
+  /** one of the best: first on the web after the default one */
+  isTop: boolean;
   createdAt: string;
 }
 
@@ -36,6 +38,7 @@ export interface CreateVoiceDto {
   type: VoiceType[];
   sampleId?: string;
   isDefault?: boolean;
+  isTop?: boolean;
 }
 
 export interface UpdateVoiceDto {
@@ -44,4 +47,5 @@ export interface UpdateVoiceDto {
   type?: VoiceType[];
   sampleId?: string;
   isDefault?: boolean;
+  isTop?: boolean;
 }

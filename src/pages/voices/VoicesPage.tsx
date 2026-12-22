@@ -202,6 +202,7 @@ export function VoicesPage() {
             <div className={s.voiceName}>
               <Typography variant="body">{voice.name}</Typography>
               {voice.isDefault ? <Badge tone="success">Default</Badge> : null}
+              {voice.isTop ? <Badge tone="accent">Top</Badge> : null}
             </div>
             <Typography variant="caption" tone="muted">
               {voice.id}

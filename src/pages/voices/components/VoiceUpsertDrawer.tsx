@@ -20,6 +20,7 @@ type Values = {
   key: string;
   type: VoiceType[];
   isDefault: boolean;
+  isTop: boolean;
 };
 
 const SAMPLE_ACCEPT =
@@ -42,6 +43,7 @@ export function VoiceUpsertDrawer({
     key: voice?.key ?? '',
     type: normalizeVoiceTypes(voice?.type ?? []),
     isDefault: voice?.isDefault ?? false,
+    isTop: voice?.isTop ?? false,
   }));
   const [sampleFile, setSampleFile] = useState<IFile | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -69,6 +71,7 @@ export function VoiceUpsertDrawer({
       key: values.key.trim(),
       type: values.type,
       isDefault: values.isDefault,
+      isTop: values.isTop,
       ...(sampleFile ? { sampleId: sampleFile.id } : {}),
     };
 
@@ -158,6 +161,23 @@ export function VoiceUpsertDrawer({
               }))
             }
             label="Default voice"
+            disabled={isBusy}
+          />
+        </Field>
+
+        <Field
+          label="Top"
+          hint="One of the best: offered on the web right after the default voice."
+        >
+          <Checkbox
+            checked={values.isTop}
+            onChange={(event) =>
+              setValues((prev) => ({
+                ...prev,
+                isTop: event.target.checked,
+              }))
+            }
+            label="Top voice"
             disabled={isBusy}
           />
         </Field>

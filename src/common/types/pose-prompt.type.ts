@@ -47,6 +47,8 @@ export enum PhotoAngle {
 export interface IPosePromptDetails extends IPosePrompt {
   idx: number;
   note?: string;
+  /** the name web users see; the note is for the admin only */
+  publicName?: string | null;
   isAnal: boolean;
   isActive: boolean;
   /** one of the best: first in the web catalog */
@@ -66,6 +68,8 @@ export interface IPosePromptDetails extends IPosePrompt {
 export type CreatePosePromptDto = {
   idx: number;
   note?: string;
+  /** null removes it */
+  publicName?: string | null;
   isAnal: boolean;
   isActive: boolean;
   isTop?: boolean;
@@ -82,6 +86,8 @@ export type CreatePosePromptDto = {
 export type UpdatePosePromptDto = {
   idx: number;
   note?: string;
+  /** null removes it */
+  publicName?: string | null;
   isAnal: boolean;
   isActive: boolean;
   isTop?: boolean;

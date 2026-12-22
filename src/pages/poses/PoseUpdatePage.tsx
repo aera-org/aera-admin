@@ -92,6 +92,7 @@ export function PoseUpdatePage() {
     return {
       idx: String(data.idx),
       note: data.note ?? '',
+      publicName: data.publicName ?? '',
       isAnal: data.isAnal,
       isActive: data.isActive ?? true,
       isTop: data.isTop ?? false,

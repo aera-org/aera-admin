@@ -39,6 +39,7 @@ const STAGE_LABELS: Record<RoleplayStage, string> = {
 export type PosePromptFormValues = {
   idx: string;
   note: string;
+  publicName: string;
   isAnal: boolean;
   isActive: boolean;
   isTop: boolean;
@@ -61,6 +62,7 @@ export function getEmptyPosePromptFormValues(): PosePromptFormValues {
   return {
     idx: '',
     note: '',
+    publicName: '',
     isAnal: false,
     isActive: true,
     isTop: false,
@@ -126,6 +128,7 @@ export function toPosePromptPayload(
   return {
     idx: parseIdx(values.idx) as CreatePosePromptDto['idx'],
     note: values.note.trim() || undefined,
+    publicName: values.publicName.trim() || null,
     isAnal: values.isAnal,
     isActive: values.isActive,
     isTop: values.isTop,
@@ -277,6 +280,24 @@ export function PosePromptForm({
       </Field>
 
       {beforePrompt}
+
+      <Field
+        label="Public name"
+        labelFor="pose-public-name"
+        hint="Shown to web users. The note below is for the admin only."
+        error={errors.publicName}
+      >
+        <Input
+          id="pose-public-name"
+          size="sm"
+          value={values.publicName}
+          onChange={(event) => onChange('publicName', event.target.value)}
+          maxLength={255}
+          disabled={disabled}
+          placeholder="Optional"
+          fullWidth
+        />
+      </Field>
 
       <Field label="Note" labelFor="pose-note" error={errors.note}>
         <Textarea
