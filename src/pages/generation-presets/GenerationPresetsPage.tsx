@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import {
+  OUTFIT_EXAMPLE_POSES,
+  type OutfitExamplePose,
+  useGenerateOutfitExample,
   useGenerateSceneExample,
   useGenerationPresets,
 } from '@/app/generation-presets';
@@ -244,6 +247,27 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
     () => new Set(),
   );
 
+  const generateOutfitMutation = useGenerateOutfitExample();
+  // outfit id -> the pose being generated for it
+  const [generatingPoses, setGeneratingPoses] = useState<
+    Record<string, OutfitExamplePose>
+  >({});
+
+  const handleGenerateOutfit = async (id: string, pose: OutfitExamplePose) => {
+    setGeneratingPoses((prev) => ({ ...prev, [id]: pose }));
+    try {
+      await generateOutfitMutation.mutateAsync({ id, pose });
+    } catch {
+      // useGenerateOutfitExample handles error notification.
+    } finally {
+      setGeneratingPoses((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }
+  };
+
   // takes a while; several cards can be in progress at once
   const handleGenerate = async (id: string) => {
     setGeneratingIds((prev) => new Set(prev).add(id));
@@ -405,6 +429,7 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
                 ? skeletonCards
                 : items.map((item) => {
                     const isGenerating = generatingIds.has(item.id);
+                    const generatingPose = generatingPoses[item.id];
 
                     return (
                       <Card
@@ -471,6 +496,29 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
                               >
                                 {item.example ? 'Regenerate' : 'Generate'}
                               </Button>
+                            ) : null}
+                            {config.kind === 'outfits' ? (
+                              <div className={s.poseButtons}>
+                                {OUTFIT_EXAMPLE_POSES.map((pose) => (
+                                  <Button
+                                    key={pose.value}
+                                    variant="secondary"
+                                    size="sm"
+                                    loading={generatingPose === pose.value}
+                                    disabled={Boolean(generatingPose)}
+                                    title={`Generates a 3:4 image of the outfit in the "${pose.label}" pose and sets it as the example.`}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      void handleGenerateOutfit(
+                                        item.id,
+                                        pose.value,
+                                      );
+                                    }}
+                                  >
+                                    {pose.label}
+                                  </Button>
+                                ))}
+                              </div>
                             ) : null}
                           </div>
                         </div>

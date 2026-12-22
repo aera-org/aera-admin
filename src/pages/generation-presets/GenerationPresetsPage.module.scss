@@ -114,6 +114,11 @@
   min-height: 28px;
 }
 
+.poseButtons {
+  display: flex;
+  gap: var(--space-1);
+}
+
 .footer {
   display: flex;
   align-items: center;
