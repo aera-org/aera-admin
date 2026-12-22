@@ -24,6 +24,8 @@ type GenerationPresetFormProps = {
   values: GenerationPresetFormValues;
   errors: GenerationPresetFormErrors;
   disabled?: boolean;
+  /** in a drawer: a narrower example column */
+  compact?: boolean;
   onChange: GenerationPresetFormChange;
 };
 
@@ -32,6 +34,7 @@ export function GenerationPresetForm({
   values,
   errors,
   disabled = false,
+  compact = false,
   onChange,
 }: GenerationPresetFormProps) {
   const id = (field: string) => `${config.name}-${field}`;
@@ -46,7 +49,7 @@ export function GenerationPresetForm({
   };
 
   return (
-    <div className={s.layout}>
+    <div className={compact ? `${s.layout} ${s.compact}` : s.layout}>
       <aside className={s.side}>
         <GenerationPresetExample
           value={values.example}

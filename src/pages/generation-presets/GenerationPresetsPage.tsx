@@ -33,6 +33,7 @@ import {
   type GenerationPresetConfig,
   getTypeOptions,
 } from './generationPresetConfig';
+import { GenerationPresetDetailsDrawer } from './GenerationPresetDetailsDrawer';
 import s from './GenerationPresetsPage.module.scss';
 
 type StatusFilter = '' | 'active' | 'inactive';
@@ -43,6 +44,8 @@ type QueryUpdate = {
   type?: string;
   status?: string;
   content?: string;
+  /** '' closes the drawer */
+  presetId?: string;
   page?: number;
   pageSize?: number;
 };
@@ -133,6 +136,8 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
   const rawContent = searchParams.get('content');
   const rawPage = searchParams.get('page');
   const rawPageSize = searchParams.get('pageSize');
+  // the preset open in the drawer
+  const presetId = searchParams.get('presetId') || null;
 
   const [searchInput, setSearchInput] = useState(rawSearch);
   const debouncedSearch = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS);
@@ -163,6 +168,7 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
       setOrDelete('type', update.type);
       setOrDelete('status', update.status);
       setOrDelete('content', update.content);
+      setOrDelete('presetId', update.presetId);
 
       if (update.page !== undefined) {
         setOrDelete('page', update.page > 1 ? String(update.page) : '');
@@ -314,7 +320,7 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
     total === 0 ? 0 : Math.min(effectiveSkip + effectiveTake, total);
 
   const openEditPage = (item: IGenerationPreset) => {
-    navigate(`${config.path}/${item.id}`);
+    updateSearchParams({ presetId: item.id });
   };
 
   const createLabel = `Create ${config.name}`;
@@ -566,6 +572,12 @@ export function GenerationPresetsPage({ config }: GenerationPresetsPageProps) {
           </div>
         ) : null}
       </Container>
+
+      <GenerationPresetDetailsDrawer
+        config={config}
+        presetId={presetId}
+        onClose={() => updateSearchParams({ presetId: '' })}
+      />
 
       {config.canGenerateMissing ? (
         <GenerateMissingExamplesModal

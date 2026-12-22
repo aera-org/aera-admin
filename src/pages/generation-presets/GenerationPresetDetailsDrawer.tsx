@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 
 import {
   OUTFIT_EXAMPLE_POSES,
@@ -13,18 +12,15 @@ import {
 import {
   Alert,
   Button,
-  Container,
-  FormRow,
   Skeleton,
   Stack,
-  Typography,
 } from '@/atoms';
+import { Drawer } from '@/components/molecules';
 import { ConfirmModal } from '@/components/molecules/confirm-modal/ConfirmModal';
-import { AppShell } from '@/components/templates';
 
 import type { GenerationPresetConfig } from './generationPresetConfig';
+import s from './GenerationPresetDetailsDrawer.module.scss';
 import { GenerationPresetForm } from './GenerationPresetForm';
-import s from './GenerationPresetFormPage.module.scss';
 import {
   type GenerationPresetFormChange,
   type GenerationPresetFormValues,
@@ -34,16 +30,20 @@ import {
   toGenerationPresetPayload,
 } from './generationPresetFormValues';
 
-type GenerationPresetUpdatePageProps = {
+type GenerationPresetDetailsDrawerProps = {
   config: GenerationPresetConfig;
+  /** the drawer is open while it is set */
+  presetId: string | null;
+  onClose: () => void;
 };
 
-export function GenerationPresetUpdatePage({
+/** A scene or an outfit: edit it over the list, the example included. */
+export function GenerationPresetDetailsDrawer({
   config,
-}: GenerationPresetUpdatePageProps) {
-  const navigate = useNavigate();
-  const { id } = useParams();
-  const presetId = id ?? '';
+  presetId: openId,
+  onClose,
+}: GenerationPresetDetailsDrawerProps) {
+  const presetId = openId ?? '';
   const {
     data,
     error,
@@ -102,7 +102,14 @@ export function GenerationPresetUpdatePage({
     if (!data) return;
     await deleteMutation.mutateAsync(data.id);
     setIsDeleteOpen(false);
-    navigate(config.path);
+    handleClose();
+  };
+
+  // unsaved edits are dropped with the drawer
+  const handleClose = () => {
+    setDraft(null);
+    setShowErrorsForId(null);
+    onClose();
   };
 
   // the example is made from the saved name and prompt
@@ -123,16 +130,23 @@ export function GenerationPresetUpdatePage({
     generateOutfitMutation.isPending;
 
   return (
-    <AppShell>
-      <Container size="wide" className={s.page}>
-        <div className={s.header}>
-          <div className={s.titleBlock}>
-            <Typography variant="h2">Update {config.name}</Typography>
-          </div>
+    <>
+      <Drawer
+        open={Boolean(openId)}
+        onOpenChange={(open) => {
+          if (!open) handleClose();
+        }}
+        title={data?.name || `Update ${config.name}`}
+        ariaLabel={`Update ${config.name}`}
+        className={s.drawer}
+      >
+        {data &&
+        (config.canGenerateExample || config.kind === 'outfits') ? (
           <div className={s.headerActions}>
-            {config.canGenerateExample && data ? (
+            {config.canGenerateExample ? (
               <Button
                 variant="secondary"
+                size="sm"
                 onClick={handleGenerate}
                 loading={generateMutation.isPending}
                 disabled={isBusy || isDirty}
@@ -145,11 +159,12 @@ export function GenerationPresetUpdatePage({
                 {data.example ? 'Regenerate example' : 'Generate example'}
               </Button>
             ) : null}
-            {config.kind === 'outfits' && data
+            {config.kind === 'outfits'
               ? OUTFIT_EXAMPLE_POSES.map((pose) => (
                   <Button
                     key={pose.value}
                     variant="secondary"
+                    size="sm"
                     onClick={() => handleGenerateOutfit(pose.value)}
                     loading={
                       generateOutfitMutation.isPending &&
@@ -166,11 +181,8 @@ export function GenerationPresetUpdatePage({
                   </Button>
                 ))
               : null}
-            <Button variant="secondary" onClick={() => navigate(config.path)}>
-              Back to {config.kind}
-            </Button>
           </div>
-        </div>
+        ) : null}
 
         {error ? (
           <Stack className={s.state} gap="12px">
@@ -190,24 +202,22 @@ export function GenerationPresetUpdatePage({
         ) : null}
 
         {!data && isLoading ? (
-          <Stack gap="16px" className={s.form}>
-            <FormRow columns={2}>
-              <Skeleton width={220} height={36} />
-              <Skeleton width={220} height={36} />
-            </FormRow>
-            <Skeleton width={640} height={120} />
-            <Skeleton width={640} height={140} />
+          <Stack gap="16px">
+            <Skeleton width="100%" height={36} />
+            <Skeleton width="100%" height={120} />
+            <Skeleton width="100%" height={140} />
           </Stack>
         ) : null}
 
         {data ? (
-          <Stack gap="16px" className={s.form}>
+          <Stack gap="16px">
             <GenerationPresetForm
               config={config}
               values={values}
               errors={errors}
               onChange={handleChange}
               disabled={isBusy}
+              compact
             />
 
             <div className={s.actions}>
@@ -229,7 +239,7 @@ export function GenerationPresetUpdatePage({
             </div>
           </Stack>
         ) : null}
-      </Container>
+      </Drawer>
 
       <ConfirmModal
         open={isDeleteOpen}
@@ -245,6 +255,6 @@ export function GenerationPresetUpdatePage({
         onConfirm={handleDelete}
         onClose={() => setIsDeleteOpen(false)}
       />
-    </AppShell>
+    </>
   );
 }

@@ -51,10 +51,8 @@ export function GenerationPresetCreatePage({
     const created = await createMutation.mutateAsync(
       toGenerationPresetPayload(values),
     );
-    // scenes: open it, so the example can be generated
-    navigate(
-      config.canGenerateExample ? `${config.path}/${created.id}` : config.path,
-    );
+    // open it over the list, so the example can be generated
+    navigate(`${config.path}?presetId=${created.id}`);
   };
 
   const title = `Create ${config.name}`;

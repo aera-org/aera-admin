@@ -56,7 +56,6 @@ import {
   OfPersonsPage,
   OutfitCreatePage,
   OutfitsPage,
-  OutfitUpdatePage,
   PaymentsPage,
   PlansPage,
   PoseCreatePage,
@@ -82,7 +81,6 @@ import {
   ScenarioGenPage,
   SceneCreatePage,
   ScenesPage,
-  SceneUpdatePage,
   UiKitPage,
   UserDetailsPage,
   UsersPage,
@@ -113,6 +111,19 @@ function CharacterImageDrawerRedirect() {
 
   const search = searchParams.toString();
   return <Navigate to={`/character-images${search ? `?${search}` : ''}`} replace />;
+}
+
+/** The old page of a scene or an outfit: now a drawer over the list. */
+function PresetDrawerRedirect({ path }: { path: string }) {
+  const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+
+  if (id) {
+    searchParams.set('presetId', id);
+  }
+
+  return <Navigate to={`${path}?${searchParams.toString()}`} replace />;
 }
 
 function AuthProviderRoute() {
@@ -266,10 +277,16 @@ export function AppRoutes() {
           <Route path="/video-prompts/:id" element={<VideoPromptUpdatePage />} />
           <Route path="/scenes" element={<ScenesPage />} />
           <Route path="/scenes/new" element={<SceneCreatePage />} />
-          <Route path="/scenes/:id" element={<SceneUpdatePage />} />
+          <Route
+            path="/scenes/:id"
+            element={<PresetDrawerRedirect path="/scenes" />}
+          />
           <Route path="/outfits" element={<OutfitsPage />} />
           <Route path="/outfits/new" element={<OutfitCreatePage />} />
-          <Route path="/outfits/:id" element={<OutfitUpdatePage />} />
+          <Route
+            path="/outfits/:id"
+            element={<PresetDrawerRedirect path="/outfits" />}
+          />
           <Route path="/posts/analytics" element={<PostAnalyticsPage />} />
           <Route path="/posts" element={<PostsPage />} />
           <Route path="/prompts" element={<PromptsPage />} />
