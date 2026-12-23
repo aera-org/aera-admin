@@ -19,10 +19,6 @@ import {
   BatchImagesPage,
   BroadcastPage,
   CampaignsPage,
-  CasinoAccessGate,
-  CasinoAnalyticsPage,
-  CasinoChatDetailsPage,
-  CasinoChatsPage,
   CharacterDetailsPage,
   CharacterImagesPage,
   CharacterImagesVectorSearchPage,
@@ -137,22 +133,10 @@ function AuthProviderRoute() {
 const isX = import.meta.env.VITE_IS_X === 'true';
 const isCampaigns = import.meta.env.VITE_CAMPAIGNS === 'true';
 
-const casinoRoutes = isX ? (
-  <Route path="/casino" element={<CasinoAccessGate />}>
-    <Route index element={<CasinoChatsPage />} />
-    <Route path="chats/:id" element={<CasinoChatDetailsPage />} />
-    <Route path="analytics" element={<CasinoAnalyticsPage />} />
-    <Route path="*" element={<Navigate to="/casino" replace />} />
-  </Route>
-) : (
-  <Route path="/casino/*" element={<Navigate to="/" replace />} />
-);
-
 export function AppRoutes() {
   if (isCampaigns) {
     return (
       <Routes>
-        {casinoRoutes}
         <Route path="/" element={<CampaignsPage />} />
       </Routes>
     );
@@ -160,7 +144,6 @@ export function AppRoutes() {
 
   return (
     <Routes>
-      {casinoRoutes}
       <Route element={<AuthProviderRoute />}>
         <Route path="/auth" element={isX ? <AuthNewPage /> : <AuthPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
