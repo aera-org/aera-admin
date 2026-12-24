@@ -121,7 +121,16 @@ export function WebPlansPage() {
           <Typography variant="body">{PLAN_TIER_LABELS[plan.tier]}</Typography>
         ),
         price: (
-          <Typography variant="body">{formatCents(plan.amountCents)}</Typography>
+          <div className={s.cell}>
+            <Typography variant="body">
+              {formatCents(plan.amountCents)}
+            </Typography>
+            {plan.introAmountCents != null ? (
+              <Typography variant="caption" tone="muted">
+                first period {formatCents(plan.introAmountCents)}
+              </Typography>
+            ) : null}
+          </div>
         ),
         monthly: (
           <Typography variant="body" tone="muted">

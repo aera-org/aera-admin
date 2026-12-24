@@ -21,6 +21,8 @@ export interface IWebPlan {
   tier: PlanTier;
   amountCents: number;
   monthlyPriceCents: number | null;
+  /** Subscription: price of the first period of a user's first subscription. */
+  introAmountCents: number | null;
   discount: number | null;
   isActive: boolean;
   credits: number;
@@ -36,6 +38,7 @@ export type CreateWebPlanDto = {
   tier?: PlanTier;
   amountCents: number;
   monthlyPriceCents?: number;
+  introAmountCents?: number;
   discount?: number;
   isActive: boolean;
   credits: number;
@@ -44,8 +47,12 @@ export type CreateWebPlanDto = {
 
 /** type and period cannot be changed after creation; null clears a field. */
 export type UpdateWebPlanDto = Partial<
-  Omit<CreateWebPlanDto, 'type' | 'period' | 'monthlyPriceCents' | 'discount'>
+  Omit<
+    CreateWebPlanDto,
+    'type' | 'period' | 'monthlyPriceCents' | 'introAmountCents' | 'discount'
+  >
 > & {
   monthlyPriceCents?: number | null;
+  introAmountCents?: number | null;
   discount?: number | null;
 };

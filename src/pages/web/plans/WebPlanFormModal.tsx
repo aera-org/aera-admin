@@ -314,6 +314,27 @@ export function WebPlanFormModal({ plan, onClose }: WebPlanFormModalProps) {
                 fullWidth
               />
             </Field>
+            {isSubscription ? (
+              <Field
+                label="First period price"
+                labelFor="web-plan-intro"
+                hint="Optional. Charged for the first period of a user's first subscription; then Price."
+                error={errors.introPrice}
+              >
+                <Input
+                  id="web-plan-intro"
+                  size="sm"
+                  inputMode="decimal"
+                  value={values.introPrice}
+                  onChange={(event) =>
+                    handleChange('introPrice', event.target.value)
+                  }
+                  placeholder="-"
+                  disabled={isBusy}
+                  fullWidth
+                />
+              </Field>
+            ) : null}
           </FormRow>
         </Stack>
       </Modal>

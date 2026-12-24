@@ -18,6 +18,7 @@ export type WebPlanFormValues = {
   tier: PlanTier;
   amount: string;
   monthlyPrice: string;
+  introPrice: string;
   discount: string;
   isActive: boolean;
   credits: string;
@@ -33,6 +34,7 @@ export function getEmptyWebPlanFormValues(): WebPlanFormValues {
     tier: PlanTier.Premium,
     amount: '',
     monthlyPrice: '',
+    introPrice: '',
     discount: '',
     isActive: true,
     credits: '',
@@ -51,6 +53,7 @@ export function toWebPlanFormValues(plan: IWebPlan): WebPlanFormValues {
     tier: plan.tier,
     amount: centsToInput(plan.amountCents),
     monthlyPrice: centsToInput(plan.monthlyPriceCents),
+    introPrice: centsToInput(plan.introAmountCents ?? null),
     discount: plan.discount == null ? '' : String(plan.discount),
     isActive: plan.isActive,
     credits: String(plan.credits),
@@ -70,6 +73,13 @@ export function getWebPlanFormErrors(
   }
   if (values.monthlyPrice.trim() && parseMoneyToCents(values.monthlyPrice) === null) {
     errors.monthlyPrice = 'Enter a price, or leave empty.';
+  }
+  if (
+    values.type === PlanWebType.Subscription &&
+    values.introPrice.trim() &&
+    parseMoneyToCents(values.introPrice) === null
+  ) {
+    errors.introPrice = 'Enter a price, or leave empty.';
   }
   if (values.discount.trim()) {
     const discount = parseNonNegativeInt(values.discount);
@@ -100,6 +110,10 @@ export function toCreateWebPlanPayload(
     tier: values.tier,
     amountCents: parseMoneyToCents(values.amount) ?? 0,
     monthlyPriceCents: parseMoneyToCents(values.monthlyPrice) ?? undefined,
+    introAmountCents:
+      values.type === PlanWebType.Subscription
+        ? (parseMoneyToCents(values.introPrice) ?? undefined)
+        : undefined,
     discount: parseNonNegativeInt(values.discount) ?? undefined,
     isActive: values.isActive,
     credits: parseNonNegativeInt(values.credits) ?? 0,
@@ -115,6 +129,10 @@ export function toUpdateWebPlanPayload(
     tier: values.tier,
     amountCents: parseMoneyToCents(values.amount) ?? 0,
     monthlyPriceCents: parseMoneyToCents(values.monthlyPrice),
+    introAmountCents:
+      values.type === PlanWebType.Subscription
+        ? parseMoneyToCents(values.introPrice)
+        : undefined,
     discount: parseNonNegativeInt(values.discount),
     isActive: values.isActive,
     credits: parseNonNegativeInt(values.credits) ?? 0,
